@@ -23,7 +23,7 @@ test.describe('song player', () => {
     await expect(page.getByRole('heading', { name: 'Ending' })).toBeVisible();
   });
 
-  // UAT 2026-11-25: a bar with one melody note was read out as "1 melody notes".
+  // A bar with one melody note was read out as "1 melody notes".
   test('a bar with one melody note says "1 melody note"', async ({ page }) => {
     await page.goto('songs/twinkle-twinkle-easy');
     await expect(
@@ -31,7 +31,7 @@ test.describe('song player', () => {
     ).toBeVisible();
   });
 
-  // UAT 2026-11-25: the build kept only -webkit-backdrop-filter, which Chrome and Firefox
+  // The build kept only -webkit-backdrop-filter, which Chrome and Firefox
   // ignore, so the score showed through the sticky transport and the keyboard dock.
   test('the sticky transport and the keyboard dock blur what scrolls under them', async ({
     page,

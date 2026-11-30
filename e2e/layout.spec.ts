@@ -50,7 +50,7 @@ test.describe('page shell', () => {
     });
   }
 
-  // UAT 2026-11-25: the picked file's name widened the page on a phone.
+  // The picked file's name widened the page on a phone.
   for (const route of ['songs', 'progressions']) {
     test(`/${route} keeps no sideways scroll after picking a file with a long name`, async ({
       page,

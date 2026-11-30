@@ -19,3 +19,28 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 *.egg-info/
+
+# Local AI assistant files and their notes; each contributor keeps their own.
+CLAUDE.md
+CLAUDE.local.md
+AGENTS.md
+GEMINI.md
+DESIGN.md
+.claude/
+.agents/
+.codex/
+.cursor/
+.cursorrules
+.gemini/
+.windsurf/
+.windsurfrules
+.aider*
+.mcp.json
+.github/copilot-instructions.md
+
+# Local review captures. Only the README's screenshots are committed.
+artifacts/
+docs/learning-pass/
+docs/ui-audit.md
+docs/screenshots/*
+!docs/screenshots/readme/

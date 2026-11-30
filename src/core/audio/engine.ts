@@ -193,7 +193,7 @@ export class AudioEngine {
   /**
    * Keep a sound scheduled while Tone loads, and let stale ones go so the
    * queue stays short if loading fails. Before unlock there is no clock to
-   * hold it against, so it is dropped, as it always was.
+   * hold it against, so it is dropped.
    */
   private hold(sound: EarlySound): void {
     if (!this.raw) return;

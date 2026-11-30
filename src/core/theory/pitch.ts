@@ -7,8 +7,6 @@ export interface SpelledNote {
   midi: number;
 }
 
-export const MIDDLE_C = 60;
-
 export function noteToMidi(name: string): number {
   const midi = Note.midi(name);
   if (midi === null) throw new Error(`Not a note with octave: "${name}"`);

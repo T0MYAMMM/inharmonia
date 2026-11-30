@@ -275,7 +275,8 @@ export function MidiWorkspace({ initial, song }: MidiWorkspaceProps) {
       setSelected(null);
       cursor.current = 0;
       setSaved(null);
-      setStatus('Opened ' + imported.tracks.length + ' tracks. Notes stay on this device.');
+      const n = imported.tracks.length;
+      setStatus(`Opened ${n} track${n === 1 ? '' : 's'}. Notes stay on this device.`);
     } catch (error) {
       setStatus(error instanceof Error ? error.message : 'Could not open this MIDI file.');
     }

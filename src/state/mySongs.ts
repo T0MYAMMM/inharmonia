@@ -15,7 +15,7 @@ interface Schema extends DBSchema {
 }
 
 export const DB_NAME = 'inharmonia';
-/** 1: songs and recordings (phase 7). 2: chord charts. */
+/** 1: songs and recordings. 2: chord charts. */
 export const DB_VERSION = 2;
 
 export interface MySongsState {
@@ -94,7 +94,7 @@ function rand(): string {
     : Math.random().toString(36).slice(2, 10);
 }
 
-/** A fresh id for a new song. (Songs saved before phase 8 keep their "user-" ids.) */
+/** A fresh id for a new song. (Older songs keep their "user-" ids.) */
 export function newSongId(): string {
   return `mine-song-${Date.now().toString(36)}-${rand()}`;
 }

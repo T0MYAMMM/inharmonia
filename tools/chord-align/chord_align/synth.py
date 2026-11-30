@@ -136,11 +136,6 @@ def chart_file(spec: RenderSpec, which: str = "guess") -> dict[str, Any]:
     }
 
 
-def played_chords(spec: RenderSpec) -> list[tuple[str, int]]:
-    """The true chords in the order the render plays them, as (symbol, whole beats)."""
-    return [(sym, beats) for sym, beats, _ in _played(spec)]
-
-
 def _played(spec: RenderSpec) -> list[tuple[str, int, SectionSpec | None]]:
     """(symbol, beats, section) in play order; a pickup comes first, in no section."""
     by_id = {s.id: s for s in spec.sections}

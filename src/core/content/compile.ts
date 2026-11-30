@@ -327,7 +327,6 @@ export function compileLesson(
   };
 }
 
-/** Problems that make a lesson wrong to play. Empty when the lesson is valid. */
 /** Problems with a left-hand figure (a pattern written into a piece). */
 export function figureIssues(f: PatternSpec): string[] {
   const out: string[] = [];
@@ -351,6 +350,7 @@ export function figureIssues(f: PatternSpec): string[] {
   return out;
 }
 
+/** Problems that make a lesson wrong to play. Empty when the lesson is valid. */
 export function validateLesson(lesson: Lesson): string[] {
   const issues: string[] = lesson.lhFigure ? figureIssues(lesson.lhFigure) : [];
   const len = lesson.meter.beats;

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { noSideways } from './helpers';
 
 /**
  * Add lyrics: the words of a pasted chord sheet put on a saved chart's bars,
@@ -51,15 +52,6 @@ const PLAYED = [
   ...['morning gulls', 'above the pier', 'calling out the', 'year is here'],
   ...['carry me', 'home on the', 'tide'],
 ];
-
-/** No sideways scroll, at any width. */
-async function noSideways(page: Page) {
-  const { scroll, inner } = await page.evaluate(() => ({
-    scroll: document.documentElement.scrollWidth,
-    inner: window.innerWidth,
-  }));
-  expect(scroll, 'the page scrolls sideways').toBeLessThanOrEqual(inner);
-}
 
 async function readSheet(page: Page) {
   await page.getByRole('link', { name: 'Edit' }).click();

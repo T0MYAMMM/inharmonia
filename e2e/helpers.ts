@@ -56,3 +56,12 @@ export async function downloadSong(page: Page, id: string): Promise<void> {
   await page.getByTestId('song-download').click();
   await expect(page.getByTestId('play')).toBeVisible();
 }
+
+/** No sideways scroll, at any width. */
+export async function noSideways(page: Page): Promise<void> {
+  const { scroll, inner } = await page.evaluate(() => ({
+    scroll: document.documentElement.scrollWidth,
+    inner: window.innerWidth,
+  }));
+  expect(scroll, 'the page scrolls sideways').toBeLessThanOrEqual(inner);
+}

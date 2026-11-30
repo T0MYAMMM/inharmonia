@@ -5,6 +5,7 @@ import type { Progression, SongLevel } from '@/core/content/types';
 import type { CatalogueEntry } from '@/core/library/catalogue';
 import { CHORD_EAR_LEVELS, NOTE_EAR_LEVELS, PROGRESSION_EAR_LEVELS } from '@/core/practice/ear';
 import { CHORD_DRILL_ID } from '../chords/drillId';
+import { LEVEL_NAMES } from '../song/credit';
 
 /** Ear-training exercises by the id used in progress ids, "ear:<exercise>:<level>". */
 const EAR_EXERCISES = {
@@ -157,8 +158,6 @@ export function starterExercises(): ExerciseInfo[] {
   ];
   return list;
 }
-
-const LEVEL_NAMES = { easy: 'Easy', medium: 'Medium', advanced: 'Advanced' } as const;
 
 /** "Ode to Joy, Easy". */
 export function songTitle(s: Pick<SongRef, 'title' | 'level'>): string {

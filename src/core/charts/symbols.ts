@@ -38,8 +38,3 @@ export function normalizeChord(token: string): string | null {
     .replace(/([0-9])\+(5|9|11)/g, '$1#$2');
   return isValidChord(s) ? s : null;
 }
-
-/** Is this token a chord (or N.C.) as written? */
-export function isChordToken(token: string): boolean {
-  return normalizeChord(token) !== null;
-}

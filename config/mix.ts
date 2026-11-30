@@ -7,8 +7,7 @@
  * capped at 1, so boost by lowering the other channels rather than raising one
  * past full.
  *
- * Melody and left-hand values come from the synth prototype; retune them
- * against the piano samples here.
+ * Tune these by ear against the piano samples.
  */
 export interface Mix {
   /** Right hand: melodies, targets. */

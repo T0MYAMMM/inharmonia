@@ -1,5 +1,4 @@
-import { composerName } from '@/core/content/credit';
-import type { Lesson, SongLevel } from '@/core/content/types';
+import type { SongLevel } from '@/core/content/types';
 
 export { creditLine } from '@/core/content/credit';
 
@@ -15,8 +14,3 @@ export const LEVEL_NOTES: Record<SongLevel, string> = {
   medium: 'Main theme as written, chords up to sevenths, a simple left-hand pattern.',
   advanced: "The fuller piece as written, original chords, and the piece's own left-hand figure.",
 };
-
-/** Who to file a piece under in the composer filter. */
-export function composerOf(l: Lesson): string {
-  return composerName(l.source);
-}

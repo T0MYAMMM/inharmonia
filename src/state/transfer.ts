@@ -125,7 +125,7 @@ export interface ImportPreview {
 const PATTERN_IDS = new Set(Object.keys(PATTERNS));
 export const IMPORT_CONTEXT = { patterns: PATTERN_IDS, fallbackPattern: 'arpeggio-8ths' };
 
-/** Your copies live under "mine-" ids (songs saved before phase 8 keep "user-"). */
+/** Your copies live under "mine-" ids (older songs keep "user-"). */
 export function storeIdFor(kind: ItemKind, id: string): string {
   const lower = id.toLowerCase();
   if (lower.startsWith(USER_ID_PREFIX) || lower.startsWith('user-')) return lower.slice(0, 80);

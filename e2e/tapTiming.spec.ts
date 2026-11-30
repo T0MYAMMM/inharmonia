@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { noSideways } from './helpers';
 
 /**
  * Tap timing, driven on an injected clock: Playwright's clock stands in for
@@ -19,15 +20,6 @@ async function newChart(page: Page) {
 
 /** Seconds on the page's clock. */
 const pageNow = (page: Page) => page.evaluate(() => performance.now() / 1000);
-
-/** No sideways scroll, at any width. */
-async function noSideways(page: Page) {
-  const { scroll, inner } = await page.evaluate(() => ({
-    scroll: document.documentElement.scrollWidth,
-    inner: window.innerWidth,
-  }));
-  expect(scroll, 'the page scrolls sideways').toBeLessThanOrEqual(inner);
-}
 
 test.describe('tap timing', () => {
   test('tap along with the metronome, apply, save, and the chart keeps it', async ({
