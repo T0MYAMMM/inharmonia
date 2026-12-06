@@ -14,7 +14,7 @@ export function AboutPage() {
     <>
       <PageHeader
         title="About Inharmonia"
-        lede="A practice room for piano harmony, built to be calm, clear and kind to your ears."
+        lede="A practice room for piano harmony: chords, voicings, progressions, comping and fills."
       />
       <div className={styles.prose}>
         <h2>How it works</h2>

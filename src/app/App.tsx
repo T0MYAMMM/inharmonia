@@ -8,7 +8,7 @@ import { ROUTER_BASENAME } from './config';
 
 // Every room but Home loads its code when it first opens.
 const KeyboardSandboxPage = lazyPage(
-  () => import('@/features/dev/KeyboardSandboxPage'),
+  () => import('@/features/keyboard/KeyboardSandboxPage'),
   'KeyboardSandboxPage',
 );
 const AboutPage = lazyPage(() => import('@/features/about/AboutPage'), 'AboutPage');

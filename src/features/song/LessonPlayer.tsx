@@ -313,7 +313,7 @@ export function LessonPlayer({
         ) : null}
         {practice && progression ? (
           <p className={styles.note}>
-            Play each chord, in any octave or inversion. Take your time.
+            Play each chord, in any octave or inversion. Nothing is timed.
           </p>
         ) : null}
         {playAlong ? (

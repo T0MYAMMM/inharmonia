@@ -20,6 +20,7 @@ import { buttonClass } from '@/ui/buttonClass';
 import { FilePicker } from '@/ui/FilePicker';
 import { Segmented } from '@/ui/Segmented';
 import { Slider } from '@/ui/Slider';
+import { formatClock } from '../studio/rollEdit';
 import { startMetronome, tapNow, type Metronome } from './tapSource';
 import styles from './charts.module.css';
 
@@ -51,8 +52,6 @@ type Phase =
   | { name: 'result'; grid: BeatGrid; bars: ChartBar[] };
 
 const chordName = (s: string) => (s === NO_CHORD ? s : prettyChord(s));
-const clockTime = (s: number) =>
-  `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 /** Keys the panel takes while you tap; typing in a field keeps them. */
 const typing = (t: EventTarget | null) =>
   t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
@@ -521,7 +520,7 @@ export function TapTiming({ label, bars, beatsPerBar, tempo, onApply, onCancel }
                       min={0}
                       max={Math.max(0, Math.floor(duration))}
                       onChange={setFrom}
-                      format={clockTime}
+                      format={formatClock}
                     />
                   </div>
                 </div>

@@ -109,7 +109,7 @@ export function HomePage() {
     <>
       <PageHeader
         title="A quiet room to practice harmony."
-        lede="Chords, voicings, progressions, comping and fills, learned at the keys. Take your time; nothing here is timed unless you ask it to be."
+        lede="Chords, voicings, progressions, comping and fills, learned at the keys. Nothing here is timed unless you ask it to be."
       />
 
       {!dismissed && !practised ? (
