@@ -144,7 +144,6 @@ tool changes.
 
 ## Licence
 
-All rights reserved. The repository is public, so you can read the code, and GitHub's terms let
-you fork it on GitHub, but there is no open-source licence: copying, changing or redistributing it
-needs the author's permission (`"license": "UNLICENSED"` in `package.json`). The samples, font,
-libraries and catalogue pieces credited above keep their own licences and terms.
+The code is released under the [MIT License](LICENSE). The samples, font, libraries and
+catalogue pieces credited above keep their own licences and terms: the piano samples are CC BY 3.0,
+the font is under the SIL Open Font License, and a composer's piece stays theirs.

@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "description": "A calm practice room for piano harmony: chords, voicings, progressions, comping and fills.",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "engines": {
     "node": ">=20.19"
   },
