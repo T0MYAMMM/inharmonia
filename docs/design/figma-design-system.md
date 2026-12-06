@@ -1,0 +1,268 @@
+# Figma design system plan
+
+The plan for **Inharmonia — Design System** in Figma, built from the app as it is on `main`
+(`e981db1`, 2026-12-06). The code is the source of truth: `src/styles/tokens.css`,
+`src/styles/global.css`, `src/ui/`, `src/features/`. Where it disagrees with `DESIGN.md`, the gap is
+listed at the end.
+
+Structure follows Thomas's other files (antarmoeka, cadence, ikimasho): Foundations, Icons,
+Components, then screens.
+
+## Figma pages
+
+1. `Cover`: name, one line, the date it was taken from code.
+2. `Foundations`: colour (primitives, semantic light/dark side by side, room colours), type scale,
+   spacing, radius, elevation, control sizes, breakpoints.
+3. `Icons`: the line icons the app draws (see below), 24-unit grid, 2px stroke, round caps.
+4. `Components / Controls`
+5. `Components / Shell`
+6. `Components / Content`
+7. `Components / Keyboard`
+8. `Components / Overlays`
+9. `Screens / Desktop` (1440 wide)
+10. `Screens / Mobile` (390 wide)
+11. `Screens / States`: open menus, dialogs, alternate views, dark mode.
+
+## Variable collections
+
+### `Primitives` (one mode, hidden from publishing)
+
+| Group                           | Names and values                                                                                                                                                                                                                                                                        |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ink` (neutrals, light to dark) | 25 `#fbfcfd`, 50 `#f6f8f9`, 75 `#e7ecee`, 80 `#e4e9f0`, 100 `#dfe5ea`, 125 `#d9e0e8`, 150 `#c9d2da`, 175 `#b9c3cf`, 200 `#b9c3cc`, 300 `#97a4b6`, 350 `#8e9bab`, 500 `#57657a`, 700 `#2c3a4f`, 750 `#2b3748`, 800 `#1f2a3a`, 850 `#1c2838`, 900 `#1a2331`, 925 `#121924`, 950 `#0b1018` |
+| `amber`                         | 500 `#e39b2d`, 400 `#f2b04a`                                                                                                                                                                                                                                                            |
+| `dusk`                          | 300 `#c7d6e8`, 400 `#7fa6d6`, 500 `#4e73a0`, 550 `#466895`, 800 `#2c4566`                                                                                                                                                                                                               |
+| `red`                           | 400 `#e0645c`, 500 `#c2413a`                                                                                                                                                                                                                                                            |
+| `base`                          | white `#ffffff`                                                                                                                                                                                                                                                                         |
+| `roll`                          | top `#101a2c`, bottom `#1c3047` (hard-coded in `Keyboard.module.css`, see gaps)                                                                                                                                                                                                         |
+
+### `Color` (modes: `Light`, `Dark`): every fill and stroke binds here
+
+| Token                                                            | Light                              | Dark                           |
+| ---------------------------------------------------------------- | ---------------------------------- | ------------------------------ |
+| `bg`                                                             | ink/75                             | ink/925                        |
+| `surface`                                                        | ink/50                             | ink/900                        |
+| `surface-sunk`                                                   | `#e6ebee`                          | `#202a39`                      |
+| `ink`                                                            | ink/850                            | ink/80                         |
+| `muted`                                                          | ink/500                            | ink/300                        |
+| `line`                                                           | ink/150                            | ink/750                        |
+| `primary`                                                        | → `ink`                            | → `ink`                        |
+| `on-primary`                                                     | → `bg`                             | → `bg`                         |
+| `primary-hover`                                                  | `#3a4553`                          | `#c4cad1`                      |
+| `amber`                                                          | amber/500                          | amber/400                      |
+| `on-amber`                                                       | ink/850                            | ink/925                        |
+| `dusk`                                                           | dusk/500                           | dusk/400                       |
+| `dusk-text`                                                      | dusk/550                           | dusk/400                       |
+| `dusk-soft`                                                      | dusk/300                           | dusk/800                       |
+| `on-dusk`                                                        | white                              | ink/925                        |
+| `wrong`                                                          | red/500                            | red/400                        |
+| `wrong-soft`                                                     | `#edd7d7`                          | `#3e2f39`                      |
+| `focus`                                                          | → `dusk`                           | → `dusk`                       |
+| `pencil`                                                         | `#7c848d`                          | `#8b929c`                      |
+| `pencil-faint`                                                   | `#d3d7da`                          | `#3a4350`                      |
+| `key/white`                                                      | ink/25                             | ink/125                        |
+| `key/white-edge`                                                 | ink/200                            | ink/350                        |
+| `key/black`                                                      | ink/850                            | ink/950                        |
+| `key/black-top`                                                  | ink/700                            | ink/800                        |
+| `key/pressed`                                                    | ink/100                            | ink/175                        |
+| `key/roll-top`, `key/roll-bottom`                                | roll/top, roll/bottom              | same                           |
+| `shadow/card-a`, `shadow/card-b`, `shadow/dock`, `shadow/option` | ink/850 at 4%, 25%, 35%; black 12% | black 20%, 60%, 70%; black 12% |
+
+Room colours (same collection, `room/<room>/tint|line|deep`; only room art and the index wash use
+them). Converted from the OKLCH values in tokens.css:
+
+| Room         | Light tint / line / deep      | Dark tint / line / deep       |
+| ------------ | ----------------------------- | ----------------------------- |
+| songs        | `#f4e4ef` `#8d6683` `#653e5c` | `#362933` `#b791ad` `#e7c5de` |
+| chords       | `#e0eee2` `#597f60` `#2f5838` | `#253227` `#84a98b` `#bbdbc0` |
+| progressions | `#f0e5f3` `#85698d` `#5d4066` | `#332a36` `#ae93b7` `#dfc7e7` |
+| fills        | `#dbefea` `#468176` `#11594e` | `#1f322e` `#74aba0` `#aedcd2` |
+| ear          | `#eae7f5` `#776f90` `#504768` | `#2e2c37` `#a199ba` `#d3cce9` |
+| studio       | `#daeef0` `#418087` `#05585f` | `#1e3234` `#71aab0` `#abdbe1` |
+| progress     | `#e9ecdb` `#73794c` `#4c5121` | `#2d2f20` `#9da378` `#cfd5b0` |
+
+### `Layout` (modes: `Desktop`, `Touch`)
+
+`Touch` is `pointer: coarse` plus the phone gutter; mobile screens use it.
+
+| Token                                                                       | Desktop                  | Touch  |
+| --------------------------------------------------------------------------- | ------------------------ | ------ |
+| `space/1..7`                                                                | 4, 8, 12, 16, 24, 32, 48 | same   |
+| `radius/pill`, `radius/card`, `radius/sm`, `radius/control`, `radius/check` | 999, 18, 10, 10, 4       | same   |
+| `control/height`, `control/height-small`                                    | 40, 32                   | 44, 44 |
+| `control/pad-x`, `control/pad-x-small`                                      | 12, 10                   | same   |
+| `control/width-short`, `control/width-long`                                 | 112, 288                 | same   |
+| `button/pad-x`, `button/pad-x-small`                                        | 20, 14                   | same   |
+| `layout/gutter`                                                             | 32                       | 16     |
+| `layout/content-max`, `layout/text-width`                                   | 1120, 704                | same   |
+| `focus/width`, `focus/offset`                                               | 3, 2                     | same   |
+
+Breakpoints (600 / 760 / 960) are documented on Foundations, not variables.
+
+### Effect styles
+
+`Elevation/Card` (two drop shadows: 0 1 0 `shadow/card-a`; 0 8 24 −16 `shadow/card-b`),
+`Elevation/Dock` (0 −10 30 −18 `shadow/dock`), `Elevation/Option` (0 1 2 `shadow/option`, the
+selected Segmented option), `Focus ring` (3px `focus` outline, as a stroke recipe).
+
+## Text styles
+
+Font: **Bricolage Grotesque** (variable, self-hosted in the app; the Google font in Figma). Mono:
+the app uses the system `ui-monospace`; Figma uses **Roboto Mono** as a stand-in.
+
+| Style                 | Size / line | Weight | Tracking | Source                          |
+| --------------------- | ----------- | ------ | -------- | ------------------------------- |
+| `Display/H1`          | 60 / 63     | 800    | −3.5%    | `h1` clamp max                  |
+| `Display/H1 mobile`   | 36 / 38     | 800    | −3.5%    | `h1` clamp min                  |
+| `Heading/H2`          | 32 / 34     | 800    | −3%      | `h2` max                        |
+| `Heading/H2 mobile`   | 24 / 25     | 800    | −3%      | `h2` min                        |
+| `Heading/Song title`  | 24 / 25     | 800    | −3%      | SongCard title                  |
+| `Heading/Card title`  | 20 / 21     | 800    | −3%      | `--card-title-size`             |
+| `Heading/H3`          | 18 / 19     | 600    | −1%      | `h3`                            |
+| `Brand`               | 21.6 / 22   | 800    | −4%      | header brand                    |
+| `Body/Lede`           | 18 / 27     | 400    | 0        | PageHeader lede                 |
+| `Body/Default`        | 16 / 24     | 400    | 0        | body                            |
+| `Body/Strong`         | 16 / 24     | 600    | 0        | `strong`                        |
+| `Body/Small`          | 14 / 19.6   | 400    | 0        | hints, `.small`                 |
+| `Control/Button`      | 15.6 / 16   | 600    | 0        | Button                          |
+| `Control/Small`       | 14.4 / 16   | 600    | 0        | small Button, Segmented, Toggle |
+| `Control/Field`       | 16 / 20     | 600    | 0        | text inputs, Select             |
+| `Control/Field small` | 14 / 18     | 600    | 0        | small inputs                    |
+| `Nav/Link`            | 15.2 / 20   | 600    | 0        | header nav                      |
+| `Label`               | 13.6 / 17.7 | 600    | 0        | Field label (`muted`)           |
+| `Meta`                | 14.4 / 20   | 600    | 0        | card credit and meta lines      |
+| `Caption`             | 12 / 16     | 600    | 0        | level bars, keys hint           |
+| `Legend`              | 13 / 16     | 400    | 0        | keyboard dock legend            |
+| `Badge`               | 10.9 / 14   | 700    | 4%       | BETA badge                      |
+| `Kbd`                 | 13.6 / 16   | 700    | 0        | `kbd`                           |
+| `Mono`                | 14.4 / 21.6 | 400    | 0        | chart and JSON text areas       |
+
+## Icons
+
+From `src/ui/icons.tsx`, `src/features/studio/icons.tsx`, `src/app/Layout.tsx` and badges: Undo,
+Redo, Chevron left, Chevron right, Chevron down, Close, Arrow down, More, Zoom time, Zoom pitch,
+Speaker, Speaker muted, Piano, Settings (gear), Lock (private), Check (menu check item). Line icons:
+24 grid, 2px stroke, round caps and joins, `currentColor` → bound to `ink`. Sizes as used: 16, 18, 20.
+
+## Components
+
+Every fill, stroke, radius, padding and gap binds to the variables above. States are variant
+properties unless noted.
+
+### Controls
+
+- **Button**: Variant `primary | secondary | ghost` × Size `normal | small` × State
+  `default | hover | pressed | focus | disabled` × Content `label | icon`. Pill radius, 1px `line`
+  border (secondary), boolean `leading icon` and `trailing chevron`.
+- **PlayButton**: primary Button instance, `Playing = false | true` (Play / Stop).
+- **Toggle**: Tone `ink | amber | dusk` × Pressed `off | on` × Size `normal | small` × State
+  `default | hover | focus`. Dot 9px, filled in the tone when on.
+- **Segmented option**: State `default | hover | selected | disabled | focus`.
+- **Segmented**: Options `2 | 3 | 4 | 5`, wraps (group radius = height/2), sunk background.
+- **Select**: Size × Tone `ink | dusk` × State `default | hover | focus | disabled`.
+- **Text input**: Size × State `empty | filled | hover | focus | error | disabled`.
+- **Text area**: State `empty | filled | focus | error`; boolean `mono`.
+- **Number input**: State `default | focus | error`; range suffix (e.g. `20–300`).
+- **Slider**: label row (label + value, e.g. "Tempo · 105 bpm"), track, thumb; Width
+  `short | long | fill`; State `default | focus | disabled`.
+- **Checkbox**, **Radio**: Checked × State `default | focus | disabled`.
+- **Field**: label, control slot, hint, error (red dot + text); Layout `stacked | inline`; State
+  `default | error`.
+- **Chip toggle**: the pressed pills of Chord drill and filters; Pressed × State.
+- **File picker**: Button + file name; **Drop zone** (Import): State `default | drag-over`.
+- **Kbd**, **Beta badge**, **Private badge**.
+
+### Shell
+
+- **Nav link**: State `default | hover | current`.
+- **App header**: Breakpoint `desktop | mobile` (mobile: brand + settings row, nav wraps to two
+  rows); settings button `closed | open`.
+- **Settings popover**: Volume slider, Note names Segmented (Letters, Roman, Not angka), Theme
+  Segmented (Auto, Light, Dark).
+- **Page header**: crumb (bool), h1, beta tag (bool), lede, actions slot, Room line (index pages:
+  36×6 bar in `room/*/line`); Breakpoint `desktop | mobile`.
+- **Footer**: Keyboard, About links; "Everything you do here stays in this browser."
+- **Room wash**: the index-page gradient (`room/*/tint` → `bg`, 340px), Room = 7.
+
+### Keyboard
+
+- **Key**: Color `white | black` × State `default | pressed | right hand | left hand | target |
+wrong`; optional computer-key letter and note label.
+- **Keyboard**: Range `2 octaves | 3 octaves`, built from Key instances.
+- **Dock legend**: Right hand / Left hand swatches, feedback text, Computer keys Toggle, keys hint.
+- **Keyboard dock**: Breakpoint `desktop | mobile`; with action button (mobile, panel scrolled
+  away); with **Falling notes roll** (dark roll above the keys).
+- **Audio notice**: `loading samples | failed, using synth`.
+
+### Content
+
+- **Card**: title, body, actions slot.
+- **Room card** (Home): art panel + title + text; Room = 7, plus the wide Progress row.
+- **Room art**: one simplified drawing per room (song roll, mini keys, voice lines, fill run,
+  chord wave, MIDI file page, week dots), in room colours.
+- **Song card**: art, title, credit, key/metre, summary, level buttons, action; State
+  `default | downloaded | offline (download disabled)`.
+- **Level button**: Easy / Medium / Advanced with bar count; Selected.
+- **Progression card**, **Fill card**, **Studio way card**, **Start tile** (Progress "Somewhere to
+  start").
+- **Score bar**: bar number, chord (dusk), note chips; State `default | current (ink ring)`.
+- **Note chip**: State `default | current | rest`.
+- **Chord bar** (progressions, fills): number, chord, numeral; State `default | current`.
+- **Chord readout**: big root + quality; **Built tile** (note + degree).
+- **Ear answer**: number + label; State `default | right | wrong | disabled`.
+- **Progress track** (4px), **Week dots**.
+- **Disclosure** ("Playing style & arrangement"): `closed | open`.
+- **Empty note**: the muted inline "Nothing saved yet…" block.
+
+### Overlays
+
+- **Menu panel** with **Menu item** (`default | hover | focus | disabled`, optional description),
+  **Menu check item** (checked), **Menu separator**. Used by Send to, Export, File.
+- **Dialog**: title, body, actions (Send dialog, Paste JSON).
+
+## Screens
+
+Each at desktop 1440 (`Layout: Desktop`) and mobile 390 (`Layout: Touch`), light mode, from
+component instances, sample data only (the built-in public-domain catalogue and the app's own
+progressions and fills).
+
+| #   | Screen                         | Route                   |
+| --- | ------------------------------ | ----------------------- |
+| 1   | Home                           | `/`                     |
+| 2   | Songs                          | `/songs`                |
+| 3   | Song (Für Elise, Overview)     | `/songs/fur-elise-easy` |
+| 4   | New chord chart                | `/songs/charts/new`     |
+| 5   | Chords                         | `/chords`               |
+| 6   | Chord drill                    | `/chords/drill`         |
+| 7   | Chords you know                | `/chords/known`         |
+| 8   | Progressions                   | `/progressions`         |
+| 9   | Progression (ii–V–I)           | `/progressions/ii-v-i`  |
+| 10  | New progression                | `/progressions/new`     |
+| 11  | Fills and runs                 | `/fills`                |
+| 12  | Fill (Stepping up to the root) | `/fills/step-up`        |
+| 13  | Ear training                   | `/ear`                  |
+| 14  | Progress (empty)               | `/progress`             |
+| 15  | Studio                         | `/studio`               |
+| 16  | MIDI piano-roll editor         | `/studio` → New MIDI    |
+| 17  | Keyboard sandbox               | `/keyboard`             |
+| 18  | About                          | `/about`                |
+| 19  | Not found                      | `/*`                    |
+
+Long pages are cropped at a sensible break (Songs catalogue, Fills) with the footer kept.
+
+States (desktop): Settings open, Send to menu open, Song: Follow along, Song: Falling notes, Ear
+training: answering, Paste JSON dialog, Songs offline (downloads disabled), Home and Chords in
+dark mode.
+
+Left out: Compose (`/compose`, a composer tool not linked from the app), and Chart, My song and
+Edit song, which need saved user data (they reuse the Song and Studio components).
+
+## Code vs DESIGN.md
+
+- DESIGN.md says no colour lives outside tokens.css. The keyboard's falling-notes roll uses a
+  hard-coded gradient (`#101a2c` → `#1c3047`, same in both themes), wrong keys use `#fff` text, and
+  Segmented and the MIDI workspace use raw `rgb(0 0 0 / …)` shadows. The Figma file names them as
+  variables (`key/roll-*`, `shadow/option`) so they are visible.
+- The mono font is the system `ui-monospace`; there is no project mono face.
+- The app has no accounts or backend (DESIGN.md "Privacy and offline"); everything stays in the
+  browser. There are no sign-in screens to draw.
