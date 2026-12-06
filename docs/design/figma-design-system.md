@@ -266,3 +266,45 @@ Edit song, which need saved user data (they reuse the Song and Studio components
 - The mono font is the system `ui-monospace`; there is no project mono face.
 - The app has no accounts or backend (DESIGN.md "Privacy and offline"); everything stays in the
   browser. There are no sign-in screens to draw.
+
+## Resume point (2026-12-06)
+
+Stopped at the Figma Education plan's daily MCP cap. File:
+<https://www.figma.com/design/ZDrKrHIWeXmQGY4yWvefGs> (session `a2117a10-fc80-4116-9acb-92ff486333cc`).
+
+Built:
+
+- Pages, all 11: Cover `0:1`, Foundations `1:2`, Icons `1:3`, Components / Controls `1:4`, Shell
+  `1:5`, Content `1:6`, Keyboard `1:7`, Overlays `1:8`, Screens / Desktop `1:9`, Mobile `1:10`,
+  States `1:11`.
+- Variables: Primitives (31, one mode), Color (52, Light/Dark), Layout (26, Desktop/Touch, with
+  `segmented/option-height` 32/36). 3 effect styles (Elevation/Card, Dock, Option). 24 text styles.
+- Foundations page (colour light/dark `1:154`, rooms `1:347`, primitives `1:506`, type `1:613`,
+  spacing and radius `1:736`, elevation `1:776`, control heights `1:788`); Cover frame `1:150`.
+- Icons: 16 `Icon/…` components in frame `3:60`.
+- Controls: 16 sets and 3 components, 190 variants (Button `6:272`, PlayButton `6:289`, Toggle
+  `7:160`, Segmented option `7:187`, Segmented `7:220`, Select `8:150`, Text input `8:187`, Text
+  area `8:204`, Number input `8:214`, Slider `9:180`, Checkbox `9:208`, Radio `9:230`, Chip toggle
+  `9:250`, Field `10:140`, File picker `10:192`, Drop zone `10:207`, Kbd `10:211`, Beta badge
+  `10:213`, Private badge `10:215`). 0 unbound paints.
+- Shell: Nav link `14:164`, Settings popover `14:168`, App header `15:240`, Page header `16:205`,
+  Footer `16:239`, Room wash `16:250`. Overlays: Menu item `17:22`, Menu check item `17:38`, Menu
+  separator `17:42`, Menu panel `17:47`, Dialog `17:116`. 0 unbound paints.
+
+Left, in order:
+
+1. Components / Keyboard. A builder was stopped mid-start: check page `1:7` for partial nodes and
+   clear or finish them first.
+2. Components / Content.
+3. Screens / Desktop (19 screens, in two or three batches).
+4. Screens / Mobile (19 screens).
+5. Screens / States.
+6. QA: screenshots against the app, hard-coded colour and detached-instance audit, Delivery Gate.
+7. Link the Figma file from DESIGN.md.
+
+Fixes queued:
+
+- Focus-ring spread values are raw numbers, not bound to `focus/width` / `focus/offset`.
+- `Elevation/Card` uses the light offsets; dark mode in tokens.css is 0 10 28 −18.
+- Raw sizes with no token (group padding 3/2, Kbd radius 6, room line 36×6, menu item 44, dialog
+  widths 512/640): decide whether to add tokens or leave them documented.
