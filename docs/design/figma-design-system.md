@@ -267,44 +267,73 @@ Edit song, which need saved user data (they reuse the Song and Studio components
 - The app has no accounts or backend (DESIGN.md "Privacy and offline"); everything stays in the
   browser. There are no sign-in screens to draw.
 
-## Resume point (2026-12-06)
+## Resume point (2026-12-08)
 
-Stopped at the Figma Education plan's daily MCP cap. File:
-<https://www.figma.com/design/ZDrKrHIWeXmQGY4yWvefGs> (session `a2117a10-fc80-4116-9acb-92ff486333cc`).
+File: <https://www.figma.com/design/ZDrKrHIWeXmQGY4yWvefGs> (session
+`a2117a10-fc80-4116-9acb-92ff486333cc`). Batch 2026-12-08 used 52 of its 60 Figma calls and stopped
+there to stay inside the shared daily cap.
 
 Built:
 
 - Pages, all 11: Cover `0:1`, Foundations `1:2`, Icons `1:3`, Components / Controls `1:4`, Shell
   `1:5`, Content `1:6`, Keyboard `1:7`, Overlays `1:8`, Screens / Desktop `1:9`, Mobile `1:10`,
   States `1:11`.
-- Variables: Primitives (31, one mode), Color (52, Light/Dark), Layout (26, Desktop/Touch, with
-  `segmented/option-height` 32/36). 3 effect styles (Elevation/Card, Dock, Option). 24 text styles.
-- Foundations page (colour light/dark `1:154`, rooms `1:347`, primitives `1:506`, type `1:613`,
-  spacing and radius `1:736`, elevation `1:776`, control heights `1:788`); Cover frame `1:150`.
-- Icons: 16 `Icon/…` components in frame `3:60`.
-- Controls: 16 sets and 3 components, 190 variants (Button `6:272`, PlayButton `6:289`, Toggle
+- Variables: Primitives (31, one mode), Color (52, Light/Dark), Layout (26, Desktop/Touch). 3 effect
+  styles, 24 text styles. Foundations page and Cover.
+- Icons: 16 `Icon/…` components (frame `3:60`).
+- Controls: 16 sets + 3 components, 190 variants (Button `6:272`, PlayButton `6:289`, Toggle
   `7:160`, Segmented option `7:187`, Segmented `7:220`, Select `8:150`, Text input `8:187`, Text
   area `8:204`, Number input `8:214`, Slider `9:180`, Checkbox `9:208`, Radio `9:230`, Chip toggle
   `9:250`, Field `10:140`, File picker `10:192`, Drop zone `10:207`, Kbd `10:211`, Beta badge
-  `10:213`, Private badge `10:215`). 0 unbound paints.
+  `10:213`, Private badge `10:215`).
 - Shell: Nav link `14:164`, Settings popover `14:168`, App header `15:240`, Page header `16:205`,
   Footer `16:239`, Room wash `16:250`. Overlays: Menu item `17:22`, Menu check item `17:38`, Menu
-  separator `17:42`, Menu panel `17:47`, Dialog `17:116`. 0 unbound paints.
+  separator `17:42`, Menu panel `17:47`, Dialog `17:116`.
+- Keyboard (doc `22:298`): Key `22:54` (12), Keyboard `22:297` (2), Dock legend `23:158`, Keyboard
+  dock `23:454` (2), Audio notice `23:175` (2).
+- Content: Card `26:2`, Room art `26:63` (7), Room card `26:159` (8), Level button `26:168`, Note
+  chip `26:175`, Song card `27:141` (3), Progression card `27:144`, Fill card `27:149`, Studio way
+  card `27:192` (3), Start tile `27:193`, Score bar `28:156`, Chord bar `28:165`, Chord readout
+  `28:166`, Built tile `28:169`, Ear answer `28:193` (4), Progress track `28:194`, Week dots
+  `28:196`, Disclosure `28:215`, Empty note `28:216`.
+- Screens / Desktop, 19/19: Home `30:2`, Songs `30:251`, Song `31:478`, Chords `31:1088`, Chord
+  drill `31:1448`, Progressions `32:1553`, Progression `32:1683`, Fills `32:2025`, Fill `32:2154`,
+  Ear training `33:2223`, Progress `33:2359`, Studio `33:2450`, MIDI editor `33:2592`, Keyboard
+  `34:2596`, Chords you know `34:2913`, New progression `34:3227`, New chord chart `34:3380`, About
+  `34:3569`, Not found `34:3666`.
+- Screens / Mobile, 19/19: Home `36:50`, Songs `36:378`, Song `36:718`, Chords `36:1685`, Chord
+  drill `36:2196`, Progressions `36:2624`, Progression `36:2778`, Fills `36:3272`, Fill `36:3438`,
+  Ear training `36:3878`, Progress `36:4035`, Studio `36:4163`, MIDI editor `36:4343`, Keyboard
+  `36:4534`, Chords you know `36:4972`, New progression `36:5418`, New chord chart `36:5600`, About
+  `36:5812`, Not found `36:5948`.
+- Audit after fixes: screen pages have 0 unbound fills/strokes, 0 hand-drawn shapes, 0 detached
+  frames. Component pages: 0 unbound paints.
+- App defects found so far: `.claude/ui-findings.md` (UF-001 to UF-004).
 
 Left, in order:
 
-1. Components / Keyboard. A builder was stopped mid-start: check page `1:7` for partial nodes and
-   clear or finish them first.
-2. Components / Content.
-3. Screens / Desktop (19 screens, in two or three batches).
-4. Screens / Mobile (19 screens).
-5. Screens / States.
-6. QA: screenshots against the app, hard-coded colour and detached-instance audit, Delivery Gate.
-7. Link the Figma file from DESIGN.md.
+1. Screens / States (`1:11`): Settings open, Send to menu open, Song Follow along, Song Falling
+   notes, Ear training answering, Paste JSON dialog, Songs offline, Home and Chords in dark mode.
+2. Fixes from the 2026-12-08 QA read:
+   - Mobile dock legend clips the "Computer keys" toggle on docks without the Play action (Chords
+     and others): make the legend wrap inside 390.
+   - Song score bars: note chips in bars 2–5 still show placeholder notes; take them from
+     `src/content/songs/fur-elise.json`.
+   - `Elevation/Card` still draws a heavy grey band under cards (spread seems ignored); compare in
+     a render and fix the style.
+   - Mobile Fill: re-check the two Chord bars resized to 358.
+   - Content sample copy the builder wrote itself (Song card summary, open Disclosure body,
+     Progression and Fill card details) is overridden on screens; set real app copy as the
+     component defaults too.
+   - Fill card has no description property (screens put it in the meta text): add one.
+   - The MIDI editor's piano roll is a plain panel: add a Piano roll component (grid, notes, lanes).
+   - Screens not reviewed by screenshot yet: most of desktop and 18 of 19 mobile.
+3. QA gate: screenshot every screen against the app at 1280/360, Delivery Gate report
+   (UI-RULES.md, antislop + antislop-ui), then add new app defects to `.claude/ui-findings.md`.
 
-Fixes queued:
+Fixes still queued from 2026-12-06:
 
 - Focus-ring spread values are raw numbers, not bound to `focus/width` / `focus/offset`.
 - `Elevation/Card` uses the light offsets; dark mode in tokens.css is 0 10 28 −18.
 - Raw sizes with no token (group padding 3/2, Kbd radius 6, room line 36×6, menu item 44, dialog
-  widths 512/640): decide whether to add tokens or leave them documented.
+  widths 512/640, bar radius 14, chip radius 8): add tokens or leave them documented.
