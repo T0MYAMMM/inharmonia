@@ -267,7 +267,81 @@ Edit song, which need saved user data (they reuse the Song and Studio components
 - The app has no accounts or backend (DESIGN.md "Privacy and offline"); everything stays in the
   browser. There are no sign-in screens to draw.
 
-## Resume point (2026-12-08)
+## Resume point (2026-12-09)
+
+Batch 2026-12-09 used 27 of its 35 Figma calls (no rate limit hit). Session
+`0cc10455-0ee1-488a-92c2-ebddc532336f`.
+
+Done:
+
+- Screens / States (`1:11`), 9/9, desktop 1440, grid of 3×3: Settings open `44:984` (popover
+  `46:2322`), Send to menu open `44:1087`, Song follow along `44:1290`, Song falling notes `44:1660`,
+  Ear training answering `45:1402`, Paste JSON dialog `45:1529` (over Progressions, scrim `45:1548`
+  bound to `ink` at 50%), Songs offline `45:1591`, Home dark `45:1876`, Chords dark `45:1891`
+  (explicit `Color: Dark` mode). Audit: 0 unbound paints, 568 instances, one loose shape (the scrim).
+- Mobile keyboard dock: Dock legend `23:158` end group stacks and wraps; mobile dock `23:337`
+  stretches it. "Computer keys" no longer clips (docks are now 249 high without Play, 271 with).
+- `Elevation/Card`: the cause was the style's second layer (`0 4 12 −4` instead of `0 8 24 −16`).
+  Fixed; the colour variables were right.
+- Song score bars: desktop `31:478` bars 1–5 and mobile `36:718` bars 1–4 carry the Für Elise notes
+  from `fur-elise.json`; rests show as `·`. Score bar variants `28:132`, `28:144` hold up to six chips.
+- Fill card `27:149`: meta and description wrap; new `Description#47:0` text property; 20 instances
+  split into meta + description.
+- QA fixes: stray page-level Field `30:311` over the Home header removed; mobile MIDI title input
+  `36:4350` full width; mobile Home Progress card `40:3055` uses the vertical `progress` variant;
+  Chords you know card `34:3025` widened so its Segmented fits; New chord chart section row `34:3483`
+  wraps so Delete is not clipped.
+- Screenshot QA: every desktop and mobile screen read against the app at 1280/360 (whole-page
+  renders, then close renders of the fixed frames).
+
+Left, in order:
+
+1. Screens that differ from the app (code is the truth):
+   - Songs (desktop `30:251`, mobile `36:378`, state `45:1591`): the app has "Your songs" (Für Elise,
+     Ode to Joy, Twinkle), "Made by you" (New chord chart, Export, Import file, Paste JSON) and a
+     "Make your own" card above the catalogue; the catalogue lists Amazing Grace, Brahms' Lullaby,
+     Canon in D, Jingle Bells, Minuet in G, Sonata in C. Figma puts the three built-ins in the
+     catalogue and has none of the three sections.
+   - Chords: the app has a Sequence card (Play, Loop, tempo, type chords, meter, accompaniment,
+     Show function) that the screens do not.
+   - Studio: the app also shows "Set up the take" and "Sing" cards below the three ways.
+   - Mobile Ear training `36:3878`: the app uses one select ("Chord quality · Major or minor") on
+     phones; Figma uses two Segmented rows and the Level one clips ("Mixec").
+   - Song bars: the app shows note letters without octaves (E, D♯) and collapses bars with many
+     notes on phones ("6 notes · Use Follow along to see each note"). Figma shows octaves and all
+     chips.
+   - Home: the app's first visit shows the "New here?" card; Figma shows the returning "Today" card.
+     Add "New here?" as a state.
+   - Room art: the app draws staff notation, a keyboard, line drawings and roll strips; the Figma
+     art is bar placeholders, and the three Studio cards share one document icon.
+2. MIDI editor piano roll is still a plain panel: add a Piano roll component.
+3. Component defaults still carry builder copy (Song card summary, open Disclosure body,
+   Progression card details): set real app copy as defaults.
+4. Mobile ii–V–I chord bars are fixed narrow, not full width; re-check mobile Fill chord bars.
+5. Unchecked visually after this batch: other mobile docks, Send to menu over the dock in
+   `44:1087`, Falling notes dock Play action, Ear answering Exercise control.
+
+Fixes still queued from 2026-12-06 (unchanged): focus-ring spread not bound to `focus/*`;
+`Elevation/Card` dark offsets (0 10 28 −18) can't differ per mode in one effect style; raw sizes
+with no token.
+
+### Delivery Gate (2026-12-09)
+
+- Palette from tokens.css, one accent per room, no default gradients: yes.
+- Tokens bound: States audited 2026-12-09 (0 unbound paints, scrim the one shape); screens and
+  components audited 2026-12-08, not re-audited after this batch's edits.
+- Every breakpoint and theme: desktop + mobile for all 19 screens, dark mode for Home and Chords
+  only. Not yet: dark for the other screens.
+- Empty and error states name the cause (Progress empty, Not found, offline note): yes.
+- No invented data: sample data is the public-domain catalogue and the app's own exercises: yes.
+- OVER-03/04 (clipping, overlap): fixed where found (Fill cards, Home header, MIDI input, Chords
+  you know, chord chart Delete); mobile Ear training Level row still clips (item 1).
+- CONSIST-01 (one component per kind): yes; room art is a placeholder per room (item 1).
+- New app defects: none found this batch; UF-001 to UF-004 still open in `.claude/ui-findings.md`.
+
+## Build log (2026-12-08)
+
+The "Left" list below is superseded by the 2026-12-09 resume point above.
 
 File: <https://www.figma.com/design/ZDrKrHIWeXmQGY4yWvefGs> (session
 `a2117a10-fc80-4116-9acb-92ff486333cc`). Batch 2026-12-08 used 52 of its 60 Figma calls and stopped
