@@ -267,7 +267,62 @@ Edit song, which need saved user data (they reuse the Song and Studio components
 - The app has no accounts or backend (DESIGN.md "Privacy and offline"); everything stays in the
   browser. There are no sign-in screens to draw.
 
+## Resume point (2026-12-10)
+
+Batch 2026-12-10 used 27 of its 35 Figma calls, no rate limit hit. Session
+`947dc5e9-2d14-4a9b-8d2c-1ce3c2be7701`. Items 1 and 2 of the 2026-12-09 list below are done except
+where "Left" says otherwise.
+
+Done:
+
+- Songs, desktop `30:251` and mobile `36:378`: header without the action button and with the app's
+  lede; "Your songs" (`50:3467` / `51:3098`) with Für Elise, Ode to Joy and Twinkle (no download
+  button), "Made by you" (New chord chart, Export, Import file, Paste JSON, the privacy note and the
+  empty note), "Make your own" (`50:3505` / `51:3135`: Beta badge, Open Studio) and a Catalogue
+  section (`52:3541` / `51:3147`) with its note and the six downloadable songs from
+  `public/library/index.json` (credits, keys, summaries and bar counts). Mobile shows the first
+  three catalogue cards.
+- Chords: Sequence card in its empty state, desktop `52:3542` (full width under the two columns)
+  and mobile `54:3147`: Play, Loop on, Tempo 80 bpm, "No chords yet…" with Try C G Am F, Type
+  chords (placeholder C Am F G, hint, Add), Play a chord (Nothing played yet, Add it), Meter 4/4 or
+  3/4, Accompaniment Triad and root with its note, Show function off.
+- Studio: "Set up the take" (desktop `53:3577`, mobile `54:3246`: Tempo 80 bpm, Meter 4/4 · 3/4 ·
+  2/4, Bars 8, headphones note, calibration line with Calibrate) and "Sing" (`53:3641` /
+  `54:3310`: Turn on the microphone, "Your browser will ask first. Nothing is uploaded.").
+- Mobile Ear training `36:3878`: the two Segmented pickers are now one closed Disclosure
+  `54:3142`, "Chord quality · Major or minor", as on phones. The clipping Level row is gone.
+- Home first visit: new state `55:2233` on Screens / States (light, below the 3×3 grid): the
+  "New here?" card `55:2294` replaces Today, with Start with Twinkle, Twinkle, Got it, the three
+  steps (desktop copy: A to ; play C4 to E5) and a 2-octave Keyboard instance as the keys spot.
+- Piano roll component `56:146` on Components / Content, from `MidiRoll.tsx`: ruler with 4/4
+  corner and bar numbers, 56px pitch column (C labels, black keys at 82%), lanes per pitch (black
+  lanes sunk), beat and bar lines, notes radius 3 (dusk = other tracks, amber = active, ink
+  outline = selected), ink playhead; 20px rows, 56px per beat; booleans `Notes` and `Playhead`.
+  Replaces the plain panel in the MIDI editor, desktop `56:3938` and mobile `56:7134`, with Notes
+  and Playhead off (a new project has 0 notes).
+- Audit: desktop Songs, Chords, Studio, MIDI editor and mobile Songs, Chords, Studio, MIDI editor,
+  Ear training have 0 unbound paints and 0 loose shapes outside instances.
+
+Left, in order:
+
+1. Songs offline state `45:1591` on States still has the old Songs layout: rebuild it from the new
+   desktop Songs (offline note above the catalogue, downloads disabled).
+2. Song bars: letters without octaves (E, D♯) and the phone collapse ("6 notes · Use Follow along
+   to see each note").
+3. Room art is still bar placeholders; the three Studio way cards share one document icon.
+4. Small fits seen in this batch's screenshots: card titles on the new Sequence, Set up the take and
+   Sing cards use the H2 size cloned from Voicing (the app uses the card-title size, and so should
+   Voicing); desktop Studio Bars select is 320 wide (the app's is short); desktop Sequence Add
+   button lines up with the hint, not the input; mobile Ear answer buttons are not full width; the
+   footer shows a striped rule with a bar at the right end on every screen (check against the app).
+5. Home first visit has no mobile frame yet (touch copy: "Tap the piano at the foot of every
+   practice page, or plug in a MIDI keyboard and connect it there.").
+6. Unchanged from 2026-12-09: component default copy (item 3), mobile ii–V–I chord bars (item 4),
+   the unchecked visuals (item 5), and the queued 2026-12-06 fixes.
+
 ## Resume point (2026-12-09)
+
+Superseded by the 2026-12-10 resume point above.
 
 Batch 2026-12-09 used 27 of its 35 Figma calls (no rate limit hit). Session
 `0cc10455-0ee1-488a-92c2-ebddc532336f`.
