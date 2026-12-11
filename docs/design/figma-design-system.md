@@ -267,7 +267,96 @@ Edit song, which need saved user data (they reuse the Song and Studio components
 - The app has no accounts or backend (DESIGN.md "Privacy and offline"); everything stays in the
   browser. There are no sign-in screens to draw.
 
+## Resume point (2026-12-11)
+
+Batch 2026-12-11 used 24 of its 30 Figma calls (1 failed), no rate limit hit. Session
+`3765e2a7-9bad-4d99-b747-b71511c12db6`. The 2026-12-10 "Left" list below is superseded by this one.
+
+Done:
+
+- Songs offline state `45:1591` rebuilt from the current desktop Songs (`57:1414` inside it). The
+  offline note `59:2878` now matches the app: copy "You're offline. Downloads need a connection."
+  (`LIBRARY_MESSAGES.offline`), inside the Catalogue section after its intro and before the
+  filters, as a box (12/16 padding, `radius/sm`, `line` stroke, `surface` fill, as `.offline` in
+  `SongsPage.module.css`). The six catalogue cards use `State=offline`.
+- Songs grids, desktop `30:251` and offline `45:1591`: cards share one height per grid (377 for
+  Your songs, 425 for the catalogue), as the app's `grid-auto-rows: 1fr`.
+- Song bars: chips show letters without octaves (desktop `31:478` bars 1–5, mobile `36:718` bars
+  1–4). Score bar component set has a new hidden `Summary` text and boolean `Summary#57:0`; mobile
+  bar 2 (6 notes, density "wide") shows "6 notes · Use Follow along to see each note".
+- Card titles: Sequence, Set up the take, Sing and Voicing (desktop `31:1240`, mobile `36:1744`) use
+  `Heading/Card title` (20px, `--card-title-size`). Desktop Studio Bars select hugs its content.
+  Desktop Sequence Add sits on the input row (`57:4843`).
+- Home first visit, mobile `57:9320` on Screens / States (x 1520, `Layout: Touch`), "New here?" card
+  `57:9382` with the touch copy for step 1.
+- Studio way cards (component variants `27:153`, `27:166`, `27:179`) each have their own line art:
+  sung wave to notes `58:3712`, piano roll grid `58:3719`, MIDI file page to roll strips `58:3732`.
+- Touch docks: every dock on Screens / Mobile and the mobile first visit now matches a phone, as
+  the app does under `(pointer: coarse)`/no hover: computer-key letters hidden (146 hint nodes),
+  "Keys A to ' play…" line hidden, input status reads "Tap the keys" (`inputLabel` for touch).
+- Footer: checked against `Layout.module.css`; the striped band with a bar at the right is the
+  app's own staff (five hairlines and a final barline), not a defect. No change.
+
+QA (2026-12-11):
+
+- Scripted audit of every Foundations, Icons, Components and Screens page: 0 solid paints without a
+  variable, 0 frames named like a component outside an instance (no detached instances), 1 loose
+  shape (the Paste JSON scrim on States, known). Instances: Desktop 1004, Mobile 880, States 699.
+- Screens read against the code: Songs offline, mobile Home first visit, mobile Song, desktop
+  Studio, desktop Sequence card. Gaps found and fixed: offline note copy and place, unequal card
+  heights, desktop-only keyboard hints on phone docks.
+
+Left, in order:
+
+1. Phone keys: the app draws keys 40 wide and 150 tall on phones (`Keyboard.module.css`, coarse
+   pointer, ≤600px); the Figma mobile docks use the desktop key size (about 33 × 130). The dock's
+   input dot is filled; in the app it is filled only for MIDI (`data-on`).
+2. Catalogue loading ("Looking at the catalogue…") and unreachable ("The catalogue couldn't be
+   reached." with Try again) states are not drawn.
+3. Dark mode exists for Home and Chords only; the other screens have no dark frame.
+4. Room art on the room cards (Home, Songs, Chords…) is still bar placeholders; the app draws staff
+   notation, a keyboard, line drawings and roll strips (`src/ui/art`).
+5. Desktop Studio Bars select came out 61 wide (app about 88); the way-art panel radius is a raw
+   10, not a `Layout` variable (the old Room art used the same value).
+6. Home first visit mobile, steps 2 and 3 keep the desktop copy; check them against
+   `HomePage.tsx` touch branches.
+7. Unchanged: component default copy, mobile ii–V–I chord bars, the unchecked visuals of the
+   2026-12-09 list (Send to menu over the dock, Falling notes dock Play, Ear answering Exercise),
+   and the queued 2026-12-06 fixes (focus-ring spread, `Elevation/Card` dark offsets, raw sizes).
+
+### Delivery Gate (2026-12-11)
+
+Rules: `~/products/antarmoeka/rules/UI-RULES.md` plus antislop (mode during). This is a Figma
+file, not a running build: every check is by audit script, screenshot and code reading (R-35).
+Design Read: a calm practice room for people learning piano harmony, ink on paper, dial ENERGY 1 /
+RHYTHM 2 / MOTION 1, from `DESIGN.md`.
+
+- R-02 em dash in UI copy added this batch: PASS, none (new copy is the app's own strings).
+- R-03 / OVER-02 / OVER-03 / OVER-04 mobile: PASS for the frames read this batch (mobile Song, Home
+  first visit, docks). Not re-read: every other mobile frame.
+- R-17 / R-18 / R-38 invented data: PASS, sample data is the public-domain catalogue and the app's
+  own exercises and copy.
+- R-23 assets: PASS, the new way art is drawn from `SungToNotes`, `SongRoll`, `MidiFilePage`.
+- R-25 / COLOR-01 contrast: PASS on light frames, every paint bound to `Color` variables audited in
+  earlier batches. Dark: only Home and Chords drawn (COLOR-02 FAIL, item 3).
+- R-27 / STATE-01 / STATE-02 states: PARTIAL. Empty (Progress, Sequence, Made by you), offline and
+  Not found are drawn; catalogue loading and unreachable are not (item 2).
+- CONSIST-03 tokens: PASS, 0 unbound solid paints, 0 detached instances, one known loose scrim.
+  Raw radius 10 on the way art (item 5).
+- CONSIST-01 one component per kind: PASS; room art on room cards is still a placeholder (item 4,
+  SLOP-02).
+- ALIGN-01 sibling controls: PASS, Sequence Add now on the input row.
+- Liveliness: one focal point per screen (the keys or the score, and Play), one accent (amber for
+  the active hand and the selected note), identity motif (the staff: footer barline, score bars,
+  room art). PASS.
+- Result: not a clean gate. Items 1–3 are open; the file is a working design system, not a sign-off.
+
+App findings (2026-12-11): none new. Every gap this batch was on the Figma side; the app matched its
+own code. UF-001 to UF-004 stay open in `.claude/ui-findings.md`.
+
 ## Resume point (2026-12-10)
+
+Superseded by the 2026-12-11 resume point above.
 
 Batch 2026-12-10 used 27 of its 35 Figma calls, no rate limit hit. Session
 `947dc5e9-2d14-4a9b-8d2c-1ce3c2be7701`. Items 1 and 2 of the 2026-12-09 list below are done except
