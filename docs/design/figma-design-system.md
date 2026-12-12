@@ -89,6 +89,7 @@ them). Converted from the OKLCH values in tokens.css:
 | --------------------------------------------------------------------------- | ------------------------ | ------ |
 | `space/1..7`                                                                | 4, 8, 12, 16, 24, 32, 48 | same   |
 | `radius/pill`, `radius/card`, `radius/sm`, `radius/control`, `radius/check` | 999, 18, 10, 10, 4       | same   |
+| `radius/art` (CardArt panel, raw `12px` in `art.module.css`)                | 12                       | same   |
 | `control/height`, `control/height-small`                                    | 40, 32                   | 44, 44 |
 | `control/pad-x`, `control/pad-x-small`                                      | 12, 10                   | same   |
 | `control/width-short`, `control/width-long`                                 | 112, 288                 | same   |
@@ -251,8 +252,10 @@ progressions and fills).
 Long pages are cropped at a sensible break (Songs catalogue, Fills) with the footer kept.
 
 States (desktop): Settings open, Send to menu open, Song: Follow along, Song: Falling notes, Ear
-training: answering, Paste JSON dialog, Songs offline (downloads disabled), Home and Chords in
-dark mode.
+training: answering, Paste JSON dialog, Songs offline (downloads disabled), Songs catalogue loading,
+Songs catalogue unreachable, Home and Chords in dark mode, Home first visit (desktop and mobile).
+
+Dark (`Screens / Dark`): all 19 desktop and all 19 mobile screens with `Color: Dark`.
 
 Left out: Compose (`/compose`, a composer tool not linked from the app), and Chart, My song and
 Edit song, which need saved user data (they reuse the Song and Studio components).
@@ -263,11 +266,109 @@ Edit song, which need saved user data (they reuse the Song and Studio components
   hard-coded gradient (`#101a2c` → `#1c3047`, same in both themes), wrong keys use `#fff` text, and
   Segmented and the MIDI workspace use raw `rgb(0 0 0 / …)` shadows. The Figma file names them as
   variables (`key/roll-*`, `shadow/option`) so they are visible.
+- `CardArt` (`art.module.css`) uses a raw `border-radius: 12px`, not a token; the Figma file names
+  it `radius/art`. On phones (≤600px) the panel runs edge to edge across the card top (64 high,
+  top corners `radius-card − 1`); the Figma cards keep it inset (see Left).
 - The mono font is the system `ui-monospace`; there is no project mono face.
 - The app has no accounts or backend (DESIGN.md "Privacy and offline"); everything stays in the
   browser. There are no sign-in screens to draw.
 
+## Resume point (2026-12-12)
+
+Batch 2026-12-12 used 24 of its 30 Figma calls (3 failed: two inspection reads, one label lookup),
+no rate limit hit. Session `d1a04362-8307-4938-baf9-3f49cd8f99c3`. Building ran in a Sonnet
+subagent (15 calls); QA and two text fixes ran in the main thread. Version saved in Figma
+("Delivery Gate batch 2026-12-12"). The 2026-12-11 "Left" list is superseded by this one.
+
+Done (the six gate items of 2026-12-11):
+
+1. Phone keys: **Keyboard** has a new `Size=desktop|phone` property (phone variants `63:234`
+   2 octaves, `63:325` 3 octaves): white keys 40 × 150 (radius 0 0 7 7), black keys 24 × 93
+   (radius 0 0 5 5), centred on the white-key boundary, no computer-key letters. The mobile
+   **Keyboard dock** `23:334` uses the 3-octave phone keyboard, clipped to the dock and centred on
+   middle C (falling-note positions in that dock are illustrative). All mobile docks follow; the
+   Mobile page was re-stacked (rows at y 0, 3997, 6481) so the taller docks don't overlap. The
+   dock's input dot is now an unfilled ring with a 1.5 `muted` stroke, as `.inputDot` without
+   `data-on`.
+2. Catalogue states on Screens / States: `Songs — catalogue loading` `64:142` ("Looking at the
+   catalogue…" in the note style) and `Songs — catalogue unreachable` `64:406` (box as
+   `.unreachable`: 12/16 padding, `radius/sm`, `line` stroke, `surface` fill, max 704, gap
+   `space/2`, text "The catalogue couldn't be reached. Inharmonia couldn't be reached. Check your
+   connection, then try again." and a small secondary **Button** "Try again" `64:624`). Filters and
+   grid removed, as the app renders neither until the catalogue is ready.
+3. Dark: new page `Screens / Dark` after States with every desktop screen (`64:3556` Home …
+   `64:4128`) and every mobile screen (`64:7804` Home … `64:8359`), each `Color: Dark`, mobile
+   keeping `Layout: Touch`. 0 unbound paints on the page.
+4. Room art: the seven **Room art** variants (set `26:63`) hold the app's own drawings, rendered
+   from `RoomArt.tsx` (StaffBars of Twinkle with the 2/4 signature, MiniKeys Cmaj7, VoiceLines
+   ii–V–I, FillRun run-up, ChordWave C, SungToNotes Twinkle, WeekDots) and imported as vectors;
+   every paint is bound to `room/<room>/line|deep|tint` (guide = line at 35%) or `surface`. Each
+   variant is the `CardArt` panel: 68 high, padding 0/14, centred, clipped, room tint,
+   `radius/art`. Song cards (`27:58`, `27:86`, `27:114`) moved to the 68-high panel too.
+5. `radius/art` = 12 (`VariableID:62:2`, both Layout modes, corner-radius scope) bound on the room
+   art and the Studio way-art panels (`58:3712`, `58:3719`, `58:3732`, now 68 high). Desktop Studio
+   Bars select `53:3622` is 88 wide, fixed.
+6. First visit (`55:2294` desktop, `57:9382` mobile) checked against `HomePage.tsx`: steps 2 and 3
+   already matched; mobile step 1 lacked "Try them on the keyboard page." and has it now. All six
+   step texts restyled the same way (bold lead-in, underlined link words). The mobile keys spot
+   `57:9393` shows no labels, as `KeysSpot labels={false}` on touch.
+
+Also fixed in QA: the offline note `59:2879` and the unreachable text `64:623` were 14px `muted`;
+the app's `.offline, .unreachable` sets only weight 600, so they are now `Body/Strong` (16/600) in
+`ink`.
+
+QA (2026-12-12): screenshots read against the code: Home dark `64:3556` (room art in dark room
+colours; MiniKeys uses `surface` for white keys and the room line for black keys, as
+`art.module.css`), mobile Song `36:718` (phone keys, dock), catalogue unreachable `64:406`, mobile
+first visit `57:9320`. Scripted audit of Components and Screens pages, Dark included: 0 unbound
+solid paints, 0 detached instances, 1 loose shape (the Paste JSON scrim `45:1548`, known).
+
+Left, in order (none of them a gate item):
+
+1. Phone `CardArt`: the app runs the art panel edge to edge across the card top on ≤600px (64
+   high, padding 0 16, top corners `radius-card − 1`, bottom square). Room cards, Song cards and way
+   cards on Screens / Mobile keep the inset desktop panel. Needs a `Breakpoint` on those card
+   components.
+2. Input ring is 9 × 9 (app 8 × 8): it is an instance inside the Dock legend and the override
+   refuses a resize; fix in the shared chip component.
+3. Room art wider than the card's inner width (chords 253, ear 250) is clipped at the panel edge;
+   the app scales the SVG down (`max-width: 100%`). Barely visible at 1440.
+4. First-visit steps carry "1. 2. 3." in the text; the app uses an `<ol>`. Same look, different
+   structure.
+5. Unchanged: component default copy, mobile ii–V–I chord bars, the unchecked visuals of the
+   2026-12-09 list, and the queued 2026-12-06 fixes (focus-ring spread, `Elevation/Card` dark
+   offsets, raw sizes).
+
+### Delivery Gate (2026-12-12)
+
+Rules: `~/products/antarmoeka/rules/UI-RULES.md` plus antislop (mode during). Figma file, not a
+build: checks by audit script, screenshot and code reading (R-35). Design Read unchanged: a calm
+practice room for people learning piano harmony, ink on paper, ENERGY 1 / RHYTHM 2 / MOTION 1.
+
+- R-02 em dash in new UI copy: PASS, all new copy is the app's own strings.
+- R-03 / OVER-02 / OVER-03 / OVER-04 mobile: PASS for mobile Song, mobile first visit and the
+  docks (no overlap after the re-stack). Phone art panel inset, not edge to edge (Left 1).
+- R-17 / R-18 / R-38 invented data: PASS, sample data is the public-domain catalogue and the app's
+  own content.
+- R-23 assets: PASS, room art is the app's own SVG output.
+- R-25 / COLOR-01 / COLOR-02 contrast, both themes: PASS. Every screen has a dark frame, every
+  paint bound to `Color` variables (0 unbound), Home dark read by screenshot.
+- R-27 / STATE-01 / STATE-02 states: PASS. Empty (Progress, Sequence, Made by you), loading
+  (catalogue), error (catalogue unreachable), offline and Not found are drawn.
+- CONSIST-03 tokens: PASS, 0 unbound solid paints, 0 detached instances, the one known scrim; art
+  radius now `radius/art`.
+- CONSIST-01 / SLOP-02: PASS, room cards show real room art, no placeholders.
+- ALIGN-01 sibling controls: PASS.
+- Liveliness: one focal point per screen, one accent, staff motif in footer, score and room art.
+  PASS.
+- Result: **PASS**. The six open items of 2026-12-11 are closed. Left 1–4 are fidelity polish
+  recorded for a later batch, not gate failures.
+
+App findings (2026-12-12): none new. UF-001 to UF-004 stay open in `.claude/ui-findings.md`.
+
 ## Resume point (2026-12-11)
+
+Superseded by the 2026-12-12 resume point above.
 
 Batch 2026-12-11 used 24 of its 30 Figma calls (1 failed), no rate limit hit. Session
 `3765e2a7-9bad-4d99-b747-b71511c12db6`. The 2026-12-10 "Left" list below is superseded by this one.
