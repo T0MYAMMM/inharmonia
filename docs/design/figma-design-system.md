@@ -273,7 +273,87 @@ Edit song, which need saved user data (they reuse the Song and Studio components
 - The app has no accounts or backend (DESIGN.md "Privacy and offline"); everything stays in the
   browser. There are no sign-in screens to draw.
 
+## Resume point (2026-12-13, round 2)
+
+Polish round 2 used 19 of its 20 Figma calls (create_session included), none failed, no rate
+limit hit. Session `493d2e58-8423-4e74-9fd9-21b37b1befc6`. Version saved in Figma ("Polish round 2
+2026-12-13"). The round-1 "Left" list below is superseded by this one.
+
+Done:
+
+1. Visual check of the frames left from 2026-12-09, against the code:
+   - Send to menu over the dock `44:1087`: matches `SongView` (one item, Studio, note "Edit it on a
+     piano roll, as it plays now"; the menu list is z 50 over the dock's z 20). No change.
+   - Falling notes dock `44:1660`: the app shows a **Full screen** button in the legend end when the
+     roll is on (`KeyboardDock.tsx`, `.fullScreenButton`). **Dock legend** `23:158` has a new
+     `Full screen` boolean (default off) on a pill button `75:7677` (`surface` fill, `line` stroke,
+     `radius/pill`, min height `control/height-small`, padding 6/13 raw, Bold 13.12 `ink`), first in
+     `Legend end`; it is on in the falling-notes dock `44:1694`. The desktop dock has no Play
+     action, as in the app (the dock action is phone-only, when Play has scrolled away).
+   - Ear answering `45:1402` (also desktop Ear `33:2223` and its dark copy `64:3887`): the Exercise
+     Segmented was clipped at 320 ("Progressi…"). Both Fields and Segmenteds now hug their options
+     (366, 380; Level now shows Mixed too), row gap `space/3` and wrapping, as `.controls`.
+   - Other mobile docks: the legend's "Play C4, then E4." is practice feedback (`LessonPlayer` passes
+     it only outside Listen), so the **Dock legend** `Feedback` text is now behind a `Feedback`
+     boolean, default off; every screen is in Listen mode. The Fill and Keyboard sandbox pages pass
+     no dock action, so `Action button` is off on mobile Fill `36:3462`, Keyboard sandbox `36:4556`
+     and their dark copies. Mobile docks had an 80px empty band above the keys (the hidden roll's
+     space in a fixed `Keys` frame with an absolute keyboard): the mobile **Keyboard dock** `23:334`
+     now holds the keyboard in `Keyboard viewport` `76:14877` (358 × 150, clipped, keyboard x −121
+     kept so C4 stays centred) and `Keys` hugs, so a dock without the roll is 80 shorter (mobile Fill
+     dock 223, Song dock 245). The Mobile page rows were not re-stacked: the gaps between rows grew,
+     nothing overlaps.
+2. Fill screens (desktop `32:2154`, mobile `36:3438`, dark `64:3861`, `64:8096`): in the app's order
+   (`FillPage.tsx`): Mode row, Play and tempo, status line, chord pair, hit tiles, key settings,
+   about. The chord pair is two equal columns with gap `space/3` (`.chordPair`), card labels
+   "Bar 1" / "Bar 2" (`FillStrip.tsx`), mobile card padding 8/12 (raw, as the ≤600px rule). Mobile:
+   the key settings fold into a closed **Disclosure** "C · V7 → I" (`75:7666`, dark `75:7672`; the
+   old fields `36:3443`, `64:8101` are hidden, not deleted), the Segmented hugs its options, the
+   Chords toggle sits at the end of its own line (`End` frame), the tempo slider is 320 wide
+   (`min(100%, 320px)`).
+3. Component default copy: **Song card** (all 6 variants) summary is now the catalogue's "The
+   opening of Beethoven's bagatelle, from its first printing in 1867, over its rippling left
+   hand.", the three levels each read "9 bars" (`index.json`), and the art's time signature reads
+   3/8 to match the meta line (the drawn notes stay illustrative). The open **Disclosure** body is
+   the app's own note under Playing style & arrangement: "These settings affect playback and
+   practice only; the original song stays unchanged. Fill-ins play only where they do not overlap
+   the melody." **Progression card** and **Fill card** defaults already matched
+   `progressions.ts` / `fills.ts`.
+4. Raw sizes with no token: no Figma variable matches any of them, and the code writes each one raw
+   too, so they stay raw and are documented here:
+   - Segmented group padding 3, option gap 2 (`Segmented.module.css`).
+   - Kbd radius 6 (`global.css`), Ear answer number radius 6 (`ear.module.css`).
+   - Room line 36 × 6 (`rooms.css`).
+   - Menu item min height 44 at every width (`Menu.module.css`): not `control/height` (40 on
+     desktop).
+   - Dialog widths 512 (Send to, `32rem`) and 640 (Paste JSON, `40rem`).
+   - Bar and chord card radius 14 (`Score`, `fills`, `studio`, `editor`, `transfer`).
+   - Chip radius 8 (`midiWorkspace`, `progressions`): same value as `space/2`, but that is a gap
+     token, so it is not bound to a radius.
+   - New this round: Full screen button padding 6/13 and mobile Fill chord card padding 8/12.
+
+QA (round 2): screenshots of the Send to state, Falling notes state, Ear answering, mobile Fill
+(before and after), the mobile Fill and Song docks after the viewport fix, the falling-notes legend
+and the Ear pickers row. The Full screen button has 0 unbound paints. No new app findings.
+
+Left, in order:
+
+1. Dock legend `Legend end` is a vertical stack (2026-12-09, so phones wrap), so Full screen sits
+   above Computer keys; the app's `.legendEnd` is one wrapping row (Full screen, input, hint), right
+   aligned. Make it a horizontal wrapping row and re-check the mobile docks.
+2. Mobile dock action: the app puts the action inside the legend end, before the input
+   ("Play", then "Tap the keys", right aligned); the **Keyboard dock** keeps `Action button` in its
+   top row at the far right.
+3. Mobile Fill chord symbol is 1.3rem (20.8) at ≤600px in the app; the Chord bar instances keep the
+   desktop size.
+4. Mobile Ear training `36:3878`: the app now folds the pickers on phones into a Disclosure
+   ("Chord quality · Major or minor", `EarPage.tsx`); not checked this round.
+5. Waiting on Thomas, unchanged: the focus-ring spread (`focus/ring` variable or leave documented)
+   and removing the hidden first-visit step layers.
+
 ## Resume point (2026-12-13)
+
+Superseded by the 2026-12-13 round 2 resume point above.
 
 Batch 2026-12-13 (polish, after the 12-12 Delivery Gate) used 11 of its 12 Figma calls (1 failed:
 a swap loop read a nested instance that the previous swap had replaced; the retry resolved all
