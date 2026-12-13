@@ -273,7 +273,57 @@ Edit song, which need saved user data (they reuse the Song and Studio components
 - The app has no accounts or backend (DESIGN.md "Privacy and offline"); everything stays in the
   browser. There are no sign-in screens to draw.
 
+## Resume point (2026-12-13)
+
+Batch 2026-12-13 (polish, after the 12-12 Delivery Gate) used 11 of its 12 Figma calls (1 failed:
+a swap loop read a nested instance that the previous swap had replaced; the retry resolved all
+instances first). No rate limit hit. Session `cda279b4-229d-4236-a028-13107b96098f`. Version saved
+in Figma ("Polish batch 2026-12-13"). The 2026-12-12 "Left" list is superseded by this one.
+
+Done:
+
+1. Phone `CardArt`: **Room card** `26:159`, **Song card** `27:141` and **Studio way card** `27:192`
+   have a new `Breakpoint=desktop|mobile` property. Mobile variants (Room `68:20` … `68:254`, Song
+   `68:312`, `68:365`, `68:418`, Way `68:453`, `68:470`, `68:493`): the art panel is absolute at
+   x 1 / y 1, stretches with the card (inside the 1px border), 64 high, padding 0 16, radius
+   17 17 0 0 (`radius-card − 1`, raw), and the card's top padding is 77 (1 + 64 + `space-3`), as
+   `.cardArt` at ≤600px. The wide `Room=progress row` has no mobile variant (not a top-panel card).
+   All 16 card instances on Screens / Mobile and the 16 on the dark mobile screens use
+   `Breakpoint=mobile`; text overrides survived the swap.
+2. Input ring: the `Dot` ellipse in every **Toggle** variant (set `7:160`, 36 dots) is 8 × 8 with a
+   1.5 inside stroke, as `.inputDot` (border-box). The Dock legend's Computer keys ring follows.
+3. Room art scaling: in each **Room art** variant the `Art drawing` frame fills the panel with its
+   aspect ratio locked and `maxWidth` = its own width (240, 253, 192, 182.4, 250, 190, 208), vectors
+   on Scale constraints. It shrinks proportionally where the panel is narrower (desktop chords room
+   card: 202 × 35.9) and keeps its size where it fits, like `max-width: 100%` with `height: 44px`.
+4. First visit (`55:2314` desktop, `57:9388` mobile): the three steps are one text, `Steps list`
+   (`55:2315`, `57:9389`), an ordered list (Figma list type ORDERED, list spacing 8) with the typed
+   "1. 2. 3." removed; bold lead-ins, underlines and links kept. The old step 2 and 3 layers
+   (`55:2316`, `55:2317`, `57:9390`, `57:9391`) are hidden, not deleted. The dark screens hold no
+   first-visit frame.
+5. Mobile ii–V–I chord bars (`36:2801`, dark `64:8060`): two equal columns (175 each), gap and row
+   gap bound to `space/2`, as Score `.grid` at ≤760px.
+6. `Elevation/Card` dark offsets: new number variables in `Color` (scope effect, code syntax
+   `var(--shadow-card)`): `shadow/card-b-y` 8 / 10, `shadow/card-b-blur` 24 / 28,
+   `shadow/card-b-spread` −16 / −18 (light / dark), bound to the style's second layer. The first
+   layer (0 1 0) is the same in both modes; its colour was already per mode.
+
+QA (2026-12-13): screenshots of the mobile room cards (light and dark), a mobile Song card, the
+mobile first visit, the Room card set with both breakpoints, and the light and dark ii–V–I bars.
+No new app findings.
+
+Left, in order:
+
+1. Focus-ring spread is still raw: the outer ring needs `focus/offset + focus/width` (5), which a
+   variable cannot compute; add a derived `focus/ring` variable or leave it documented.
+2. The hidden old first-visit step layers can be removed once Thomas agrees.
+3. Unchanged: component default copy, raw sizes with no token, the unchecked visuals of the
+   2026-12-09 list (other mobile docks, Send to menu over the dock, Falling notes Play action, Ear
+   answering control), mobile Fill chord bars re-check.
+
 ## Resume point (2026-12-12)
+
+Superseded by the 2026-12-13 resume point above.
 
 Batch 2026-12-12 used 24 of its 30 Figma calls (3 failed: two inspection reads, one label lookup),
 no rate limit hit. Session `d1a04362-8307-4938-baf9-3f49cd8f99c3`. Building ran in a Sonnet
