@@ -104,7 +104,9 @@ Breakpoints (600 / 760 / 960) are documented on Foundations, not variables.
 
 `Elevation/Card` (two drop shadows: 0 1 0 `shadow/card-a`; 0 8 24 −16 `shadow/card-b`),
 `Elevation/Dock` (0 −10 30 −18 `shadow/dock`), `Elevation/Option` (0 1 2 `shadow/option`, the
-selected Segmented option), `Focus ring` (3px `focus` outline, as a stroke recipe).
+selected Segmented option), `Focus ring` (3px `focus` outline, as a stroke recipe). The outer ring
+spread (5 = `focus/offset` + `focus/width`) is a raw value on purpose: it is used only here, so
+there is no `focus/ring` variable (decided 2026-12-14).
 
 ## Text styles
 
@@ -276,7 +278,35 @@ Edit song, which need saved user data (they reuse the Song and Studio components
 - The app has no accounts or backend (DESIGN.md "Privacy and offline"); everything stays in the
   browser. There are no sign-in screens to draw.
 
+## Resume point (2026-12-14, cleanup)
+
+Thomas answered the round-3 open questions. This cleanup used 3 Figma calls (create_session, one
+`use_figma`, the version save), none failed. Session `6383a35e-fc85-41d9-94a4-6694c6274074`. Version
+saved in Figma ("Cleanup 2026-12-14: hidden old layers removed"). The round-3 "Left" list below is
+superseded by this one.
+
+Done:
+
+1. Deleted the hidden old first-visit step layers `55:2316`, `55:2317` (desktop) and `57:9390`,
+   `57:9391` (mobile), and the hidden old dock action `23:350` on the mobile **Keyboard dock**.
+   Each was checked first: hidden, not a component, not inside an instance, no prototype
+   reactions, and no component property reference except `23:350` → `Action button#23:0`.
+2. Focus ring: decided (Thomas, 2026-12-14) **not** to add a `focus/ring` variable. The outer ring
+   spread (`focus/offset + focus/width` = 5) stays a raw, documented value, because it is used in
+   one place only (the `Focus ring` stroke recipe).
+
+Left, in order:
+
+1. The `Action button#23:0` property on **Keyboard dock** (set `23:454`) was **not** deleted: the
+   check found a visible layer still bound to it, `23:192` "Action button" (`visible` →
+   `Action button#23:0`), outside the mobile variant. Round 3 said the property no longer
+   controlled a visible layer; that holds only for the mobile variant. Decide whether `23:192`
+   (likely the desktop dock's top-row button) should go too, since the desktop dock has no action
+   in the app; then the property can be removed.
+
 ## Resume point (2026-12-14, round 3)
+
+Superseded by the 2026-12-14 cleanup resume point above.
 
 Polish round 3 used 16 of its 20 Figma calls (create_session and the version save included). One
 call failed on a page-context error (`combineAsVariants` outside the component's page) and was
@@ -832,6 +862,7 @@ Left, in order:
 Fixes still queued from 2026-12-06:
 
 - Focus-ring spread values are raw numbers, not bound to `focus/width` / `focus/offset`.
+  Decided 2026-12-14: keep them raw and documented, no `focus/ring` variable (one use only).
 - `Elevation/Card` uses the light offsets; dark mode in tokens.css is 0 10 28 −18.
 - Raw sizes with no token (group padding 3/2, Kbd radius 6, room line 36×6, menu item 44, dialog
   widths 512/640, bar radius 14, chip radius 8): add tokens or leave them documented.
