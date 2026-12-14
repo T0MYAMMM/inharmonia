@@ -190,7 +190,10 @@ properties unless noted.
 - **Key**: Color `white | black` × State `default | pressed | right hand | left hand | target |
 wrong`; optional computer-key letter and note label.
 - **Keyboard**: Range `2 octaves | 3 octaves`, built from Key instances.
-- **Dock legend**: Right hand / Left hand swatches, feedback text, Computer keys Toggle, keys hint.
+- **Dock legend**: Right hand / Left hand swatches, feedback text, and the Legend end (a
+  right-aligned wrapping row: Full screen, action, Computer keys Toggle, keys hint). Variant
+  `Action = off | on` (on: the phone dock action sits before the input and the end group wraps to
+  its own line); booleans `Full screen`, `Feedback`.
 - **Keyboard dock**: Breakpoint `desktop | mobile`; with action button (mobile, panel scrolled
   away); with **Falling notes roll** (dark roll above the keys).
 - **Audio notice**: `loading samples | failed, using synth`.
@@ -273,7 +276,53 @@ Edit song, which need saved user data (they reuse the Song and Studio components
 - The app has no accounts or backend (DESIGN.md "Privacy and offline"); everything stays in the
   browser. There are no sign-in screens to draw.
 
+## Resume point (2026-12-14, round 3)
+
+Polish round 3 used 16 of its 20 Figma calls (create_session and the version save included). One
+call failed on a page-context error (`combineAsVariants` outside the component's page) and was
+retried; no call failed because of the quota. Session `f7d567cf-e07b-418f-bd01-c0f27b9c58b7`.
+Version saved in Figma ("Polish round 3 2026-12-14"). The round-2 "Left" list below is superseded
+by this one.
+
+Done:
+
+1. **Dock legend** is now a component set `80:873` with `Action = off | on` (`23:158` off, `80:859`
+   on); the booleans are `Full screen#80:0` and `Feedback#80:1`. `Legend end` `23:166` is a
+   horizontal wrapping row (gap 16 / 6, as `gap: inherit` of `.legend`), right aligned, filling the
+   rest of the legend line, order Full screen, Action button, input, Keys hint (the hint hugs its
+   text). Checked: desktop falling-notes legend `44:1694` reads Full screen, Computer keys, hint on
+   one line at the right; mobile docks without an action keep "Tap the keys" on the swatch line at
+   the right edge.
+2. Mobile dock action: a Play Button instance (`79:4`, primary small) sits in the legend end before
+   the input. In `Action = on` the end group has min width 203 (Play 60 + 16 + Tap the keys 127), so
+   it wraps to its own right-aligned line, as `.legendEnd` (inline-flex) does on a phone. The
+   mobile **Keyboard dock** `23:334` exposes the nested Dock legend (`Action` shows on the dock).
+   Its old top-row button `23:350` is hidden and renamed "Action button (old, hidden)", not
+   deleted, and the dock's `Action button#23:0` boolean no longer controls a visible layer. The four
+   screens that had the action (Song, Progression ii–V–I, light and dark) now use `Action = on`;
+   dock heights are unchanged (245 with the action, 223 without).
+3. Fill chord symbol: mobile Fill `36:3438` and dark `64:8096` 20.8 (`1.3rem` at ≤600px); desktop
+   Fill `32:2154` and dark `64:3861` were 20 (the Chord bar default, `1.25rem` as in chords) and are
+   now 25.6 (`.chordSymbol` `1.6rem`).
+4. Mobile Ear training `36:3878` (and dark `64:8122`): already folded, "Pickers (folded)" `54:3142`
+   (`64:8127`) is a closed Disclosure reading "Chord quality · Major or minor", matching
+   `EarPage.tsx` (exercise label · level name, `small` only). No change.
+5. Re-stack: Screens / Mobile rows now have a 200 gap (row 2 y 3997 → 3859, row 3 6481 → 6343);
+   Screens / Dark mobile row 2 y 11608 → 11470. Desktop rows were already 200 apart.
+6. QA screenshots: mobile Song dock (Play + Tap the keys on their own right-aligned line), mobile
+   Chords dock (Tap the keys on the swatch line), mobile Fill chord pair at 20.8, desktop
+   falling-notes legend. No differences left against the code.
+
+Left, in order:
+
+1. Waiting on Thomas: remove the hidden old dock action `23:350` and the now unused
+   `Action button#23:0` property on **Keyboard dock**.
+2. Waiting on Thomas, unchanged: the focus-ring spread (`focus/ring` variable or leave documented)
+   and removing the hidden first-visit step layers.
+
 ## Resume point (2026-12-13, round 2)
+
+Superseded by the 2026-12-14 round 3 resume point above.
 
 Polish round 2 used 19 of its 20 Figma calls (create_session included), none failed, no rate
 limit hit. Session `493d2e58-8423-4e74-9fd9-21b37b1befc6`. Version saved in Figma ("Polish round 2
