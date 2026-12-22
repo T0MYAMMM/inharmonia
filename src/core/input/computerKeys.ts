@@ -56,6 +56,9 @@ export const OCTAVE_KEYS = {
   up: { code: 'KeyX', label: 'X' },
 } as const;
 
+/** The key that hides and shows the on-screen keys: B for keyboard, two keys clear of the octave keys. */
+export const HIDE_KEYS_KEY = { code: 'KeyB', label: 'B' } as const;
+
 /** One computer key and the note it plays. */
 export interface ComputerKey {
   /** What is printed on the key, like "A" or ";". */
@@ -78,7 +81,8 @@ export interface ComputerKeysOptions {
   onShift?: (octaves: number) => void;
 }
 
-function isTypingTarget(t: EventTarget | null): boolean {
+/** Whether a key press there is text (or a select's choice), not a shortcut. */
+export function isTypingTarget(t: EventTarget | null): boolean {
   if (!(t instanceof HTMLElement)) return false;
   if (t.isContentEditable) return true;
   if (t instanceof HTMLTextAreaElement || t instanceof HTMLSelectElement) return true;

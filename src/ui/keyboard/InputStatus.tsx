@@ -1,7 +1,7 @@
 import { useId, useRef, useState } from 'react';
 import { connectMidi, midi } from '@/app/services';
 import { useActiveInput, useMidiState, useTouchOnly } from '@/app/hooks';
-import { computerKeyMap, inputLabel, OCTAVE_KEYS } from '@/core/input';
+import { computerKeyMap, HIDE_KEYS_KEY, inputLabel, OCTAVE_KEYS } from '@/core/input';
 import { useSettings } from '@/state/settings';
 import { Field } from '../Field';
 import { Select } from '../Select';
@@ -86,6 +86,10 @@ function ComputerKeysPart({ octaveShift }: { octaveShift: number }) {
       <p>
         <kbd>{OCTAVE_KEYS.down.label}</kbd> and <kbd>{OCTAVE_KEYS.up.label}</kbd> move them down and
         up an octave.
+      </p>
+      <p>
+        <kbd>{HIDE_KEYS_KEY.label}</kbd> hides the keys on screen and shows them again. They stay
+        while notes fall onto them.
       </p>
     </section>
   );

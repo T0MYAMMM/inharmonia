@@ -1,5 +1,18 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { BASE_MIDI, computerKeyMap, OCTAVE_KEYS } from '@/core/input';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from 'react';
+import {
+  BASE_MIDI,
+  computerKeyMap,
+  HIDE_KEYS_KEY,
+  isTypingTarget,
+  OCTAVE_KEYS,
+} from '@/core/input';
 import { armAudio, audio, lights, notes } from '@/app/services';
 import { useComputerKeys } from '@/app/hooks';
 import { useSettings } from '@/state/settings';
@@ -49,6 +62,14 @@ export function KeyboardDock({
   useEffect(() => armAudio(), []);
   const shift = useComputerKeys();
   const showHints = useSettings((s) => s.showKeyHints);
+  const showKeys = useSettings((s) => s.showKeys);
+  const set = useSettings((s) => s.set);
+  // Falling notes land on the keys, so the keys stay with the roll whatever was chosen;
+  // the choice is kept, and is back with the next view.
+  const canHide = !roll;
+  const keysShown = showKeys || !canHide;
+  // What the toggle just did, for a screen reader; empty until it is used.
+  const [keysSaid, setKeysSaid] = useState('');
   const base = BASE_MIDI + 12 * shift;
   const keyMap = computerKeyMap(shift);
   const first = keyMap[0]!;
@@ -56,6 +77,24 @@ export function KeyboardDock({
   const dockRef = useRef<HTMLElement>(null);
   const [screenMode, setScreenMode] = useState<'normal' | 'native' | 'fallback'>('normal');
   const fullScreen = screenMode !== 'normal';
+
+  const toggleKeys = useCallback(() => {
+    const next = !useSettings.getState().showKeys;
+    set({ showKeys: next });
+    setKeysSaid(next ? 'Keys shown.' : 'Keys hidden.');
+  }, [set]);
+
+  useEffect(() => {
+    if (!canHide) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.code !== HIDE_KEYS_KEY.code || e.repeat || e.defaultPrevented) return;
+      if (e.metaKey || e.ctrlKey || e.altKey || isTypingTarget(e.target)) return;
+      e.preventDefault();
+      toggleKeys();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [canHide, toggleKeys]);
 
   // Escape or the browser's own fullscreen exit must restore the floating dock.
   useEffect(() => {
@@ -153,6 +192,7 @@ export function KeyboardDock({
       aria-label="Keyboard"
       data-dock
       data-falling={roll ? 'true' : undefined}
+      data-keys={keysShown ? undefined : 'hidden'}
       data-immersive={fullScreen ? 'true' : undefined}
     >
       <div className={styles.inner}>
@@ -181,7 +221,16 @@ export function KeyboardDock({
               >
                 {fullScreen ? 'Exit full screen' : 'Full screen'}
               </button>
-            ) : null}
+            ) : (
+              <button
+                className={styles.keysButton}
+                type="button"
+                data-testid="toggle-keys"
+                onClick={toggleKeys}
+              >
+                {keysShown ? 'Hide keys' : 'Show keys'}
+              </button>
+            )}
             {action && !fullScreen ? (
               <Button
                 variant="primary"
@@ -198,6 +247,9 @@ export function KeyboardDock({
               {OCTAVE_KEYS.down.label} and {OCTAVE_KEYS.up.label} shift octave
             </span>
           </span>
+          <span className="visually-hidden" aria-live="polite" data-testid="keys-said">
+            {keysSaid}
+          </span>
         </div>
         <div
           className={styles.immersiveWorkspace}
@@ -212,17 +264,19 @@ export function KeyboardDock({
               {fullScreenControls.left}
             </aside>
           ) : null}
-          <Keyboard
-            low={low}
-            high={high}
-            roll={roll}
-            stream={notes}
-            lights={lights}
-            octaveShift={shift}
-            showHints={showHints}
-            focus={focus ?? [base, base + 17]}
-            onGesture={() => void audio.unlock()}
-          />
+          {keysShown ? (
+            <Keyboard
+              low={low}
+              high={high}
+              roll={roll}
+              stream={notes}
+              lights={lights}
+              octaveShift={shift}
+              showHints={showHints}
+              focus={focus ?? [base, base + 17]}
+              onGesture={() => void audio.unlock()}
+            />
+          ) : null}
           {fullScreen && fullScreenControls ? (
             <aside
               className={styles.immersiveControls}

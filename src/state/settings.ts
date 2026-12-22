@@ -13,6 +13,8 @@ export interface SettingsState {
   accidentalStyle: AccidentalStyle;
   /** Show computer-key letters on piano keys (only on devices with a mouse). */
   showKeyHints: boolean;
+  /** The keyboard dock shows its keys; off for players with a piano of their own. */
+  showKeys: boolean;
   /** The player's volume, decibels; 0 is the normal level. */
   volumeDb: number;
   metronome: boolean;
@@ -52,6 +54,7 @@ export const DEFAULT_SETTINGS: SettingsState = {
   notation: 'letter',
   accidentalStyle: 'slash',
   showKeyHints: true,
+  showKeys: true,
   volumeDb: 0,
   metronome: false,
   countInBars: 0,
@@ -115,6 +118,7 @@ function sanitize(x: unknown): Partial<SettingsState> {
   if (p.accidentalStyle === 'slash' || p.accidentalStyle === 'suffix')
     out.accidentalStyle = p.accidentalStyle;
   if (typeof p.showKeyHints === 'boolean') out.showKeyHints = p.showKeyHints;
+  if (typeof p.showKeys === 'boolean') out.showKeys = p.showKeys;
   if (
     typeof p.volumeDb === 'number' &&
     p.volumeDb >= VOLUME_RANGE.min &&

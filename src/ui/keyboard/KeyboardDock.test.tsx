@@ -1,8 +1,9 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { NoteStream } from '@/core/input';
 import { KeyLights } from '@/state/keyLights';
+import { DEFAULT_SETTINGS, useSettings } from '@/state/settings';
 import { KeyboardDock } from './KeyboardDock';
 
 vi.mock('@/app/services', () => ({
@@ -62,5 +63,61 @@ describe('KeyboardDock', () => {
     rerender(<KeyboardDock action={{ label: 'Pause', onClick }} />);
     await userEvent.click(screen.getByRole('button', { name: 'Pause' }));
     expect(onClick).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('Hide keys', () => {
+  beforeEach(() => useSettings.setState(DEFAULT_SETTINGS));
+
+  it('takes the keys away and nothing else, keeps focus and says what it did', async () => {
+    render(<KeyboardDock feedback="E. Next: F." action={{ label: 'Play', onClick: vi.fn() }} />);
+    expect(screen.getByTestId('keys-said')).toBeEmptyDOMElement();
+    await userEvent.click(screen.getByRole('button', { name: 'Hide keys' }));
+    expect(screen.queryByTestId('keyboard')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Show keys' })).toHaveFocus();
+    expect(screen.getByTestId('keys-said')).toHaveAttribute('aria-live', 'polite');
+    expect(screen.getByTestId('keys-said')).toHaveTextContent('Keys hidden.');
+    expect(screen.getByText('Right hand')).toBeInTheDocument();
+    expect(screen.getByText('Left hand')).toBeInTheDocument();
+    for (const id of ['dock-feedback', 'dock-notice', 'dock-action', 'input-status'])
+      expect(screen.getByTestId(id)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Show keys' }));
+    expect(screen.getByTestId('keyboard')).toBeInTheDocument();
+    expect(screen.getByTestId('keys-said')).toHaveTextContent('Keys shown.');
+  });
+
+  it('is a setting, so another page opens the same way', () => {
+    useSettings.setState({ showKeys: false });
+    render(<KeyboardDock />);
+    expect(screen.queryByTestId('keyboard')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Show keys' })).toBeInTheDocument();
+  });
+
+  it('has a shortcut, but not while typing, with a modifier or on auto-repeat', () => {
+    render(
+      <>
+        <input aria-label="Title" />
+        <KeyboardDock />
+      </>,
+    );
+    fireEvent.keyDown(screen.getByRole('textbox'), { code: 'KeyB' });
+    fireEvent.keyDown(document.body, { code: 'KeyB', ctrlKey: true });
+    fireEvent.keyDown(document.body, { code: 'KeyB', repeat: true });
+    expect(useSettings.getState().showKeys).toBe(true);
+    fireEvent.keyDown(document.body, { code: 'KeyB' });
+    expect(useSettings.getState().showKeys).toBe(false);
+    fireEvent.keyDown(document.body, { code: 'KeyB' });
+    expect(useSettings.getState().showKeys).toBe(true);
+  });
+
+  it('keeps the keys under falling notes, without forgetting the choice', () => {
+    useSettings.setState({ showKeys: false });
+    const { rerender } = render(<KeyboardDock roll={<div />} />);
+    expect(screen.getByTestId('keyboard')).toBeInTheDocument();
+    expect(screen.queryByTestId('toggle-keys')).toBeNull();
+    fireEvent.keyDown(document.body, { code: 'KeyB' });
+    expect(useSettings.getState().showKeys).toBe(false);
+    rerender(<KeyboardDock />);
+    expect(screen.queryByTestId('keyboard')).toBeNull();
   });
 });

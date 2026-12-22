@@ -1,4 +1,4 @@
-import { computerKeyMap, OCTAVE_KEYS } from '@/core/input';
+import { computerKeyMap, HIDE_KEYS_KEY, OCTAVE_KEYS } from '@/core/input';
 import { isBlack, keyName } from '@/ui/keyboard/layout';
 import styles from '../page.module.css';
 import { PageHeader } from '../PageHeader';
@@ -50,6 +50,10 @@ export function AboutPage() {
           </li>
           <li>
             <kbd>Space</kbd> plays and pauses in the song, progression and fill players.
+          </li>
+          <li>
+            <kbd>{HIDE_KEYS_KEY.label}</kbd> hides the keys on screen, on any page with a keyboard,
+            and shows them again.
           </li>
           <li>
             In ear training, number keys pick an answer and <kbd>Enter</kbd> moves on.

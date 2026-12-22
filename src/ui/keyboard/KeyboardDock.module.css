@@ -19,6 +19,17 @@
   gap: 8px;
 }
 
+/* Keys hidden: the legend row alone, as low as a touch target allows. */
+.dock[data-keys='hidden'] {
+  padding-top: 5px;
+  padding-bottom: max(5px, env(safe-area-inset-bottom));
+}
+
+/* The words of practice take the range hint's place on the one row; How to play has it. */
+.dock[data-keys='hidden'] .feedback ~ .legendEnd .keysHint {
+  display: none;
+}
+
 .legend {
   display: flex;
   flex-wrap: wrap;
@@ -232,7 +243,8 @@
   }
 }
 
-.fullScreenButton {
+.fullScreenButton,
+.keysButton {
   min-height: var(--control-height-small);
   border: 1px solid var(--line);
   border-radius: var(--radius-pill);
@@ -244,7 +256,13 @@
   cursor: pointer;
 }
 
-.fullScreenButton:hover {
+/* No taller than the input button beside it, so the row stays as high as it was. */
+.keysButton {
+  padding-block: 0;
+}
+
+.fullScreenButton:hover,
+.keysButton:hover {
   border-color: var(--muted);
 }
 
