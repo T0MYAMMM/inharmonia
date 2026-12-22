@@ -72,6 +72,12 @@ export function ChordDrillPage() {
       {!snap.running ? (
         <Card title="What to practice">
           <div className={styles.side}>
+            {/* Start first, as Play is in the players: below the choices it sat behind the keyboard. */}
+            <div>
+              <Button variant="primary" onClick={() => ctrl.start(drill)} data-testid="start-drill">
+                Start
+              </Button>
+            </div>
             <div className={styles.group} role="group" aria-label="Chord qualities">
               <span className={styles.groupTitle}>Chords</span>
               <div className={styles.pills}>
@@ -111,11 +117,6 @@ export function ChordDrillPage() {
                 {STRICTNESS_NOTES[drill.strictness]}
               </span>
             </div>
-            <div>
-              <Button variant="primary" onClick={() => ctrl.start(drill)} data-testid="start-drill">
-                Start
-              </Button>
-            </div>
           </div>
         </Card>
       ) : snap.summary ? (
@@ -142,7 +143,7 @@ export function ChordDrillPage() {
           </div>
         </Card>
       ) : (
-        <div className={styles.main}>
+        <div className={styles.round}>
           <div
             className={styles.prompt}
             data-correct={snap.correct || undefined}
@@ -164,7 +165,7 @@ export function ChordDrillPage() {
               {snap.correct ? 'Yes.' : snap.hint}
             </p>
           </div>
-          <div className={styles.row}>
+          <div className={`${styles.row} ${styles.roundActions}`}>
             <Button variant="primary" onClick={() => ctrl.hearIt()}>
               Hear it
             </Button>

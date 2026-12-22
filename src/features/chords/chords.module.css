@@ -243,10 +243,27 @@
 
 /* ---- drill ---- */
 
+/*
+ * The buttons, then the chord: both above the keyboard on a laptop or an iPad
+ * held sideways. A phone has room for one of them, and that is the chord. The
+ * chord holds nothing to focus, so Tab goes the same way in both.
+ */
+.round {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+@media (min-width: 601px) {
+  .roundActions {
+    order: -1;
+  }
+}
+
 .prompt {
   display: grid;
   gap: var(--space-2);
-  padding: var(--space-6) var(--space-5);
+  padding: var(--space-5);
   border-radius: var(--radius-card);
   border: 1px solid var(--line);
   background: var(--surface);

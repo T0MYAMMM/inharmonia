@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { writeMidi } from '../src/core/midi/smf';
 import { downloadSong } from './helpers';
 import { openMidiMore } from './studioHelpers';
@@ -485,9 +485,76 @@ test.describe('Play clear of the keyboard dock on a phone', () => {
     });
   }
 
+  test('in the chord drill, Start and then the chord to play end above it', async ({ page }) => {
+    await page.goto('chords/drill');
+    const above = async (target: Locator) => {
+      await expect(target).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      const box = await target.evaluate((el) => ({
+        bottom: el.getBoundingClientRect().bottom,
+        dock: document.querySelector('[data-dock]')!.getBoundingClientRect().top,
+        scrolled: window.scrollY,
+      }));
+      expect(box.scrolled, 'the page scrolled by itself').toBe(0);
+      expect(box.bottom).toBeLessThanOrEqual(box.dock);
+    };
+    await above(page.getByTestId('start-drill'));
+    await page.getByTestId('start-drill').click();
+    await above(page.getByTestId('drill-prompt').locator('span').nth(1));
+  });
+
   test('on a chord chart, Play ends above the keyboard dock', async ({ page }) => {
     await makeChart(page);
     await page.reload();
     await playAboveDock(page);
   });
+});
+
+test.describe('The chord drill beside the keyboard', () => {
+  for (const [name, use] of [
+    ['a 1366x768 laptop', { viewport: { width: 1366, height: 768 } }],
+    [
+      'an iPad held sideways',
+      { viewport: { width: 1180, height: 820 }, hasTouch: true, isMobile: true },
+    ],
+  ] as const) {
+    test.describe(`on ${name}`, () => {
+      test.use(use);
+      test.beforeEach(({ browserName: _ }, info) => {
+        test.skip(info.project.name !== 'desktop', 'the size is set here; once is enough');
+      });
+
+      test('Start, then the round, are above the keys in the first screen', async ({ page }) => {
+        /** Its whole height on screen and above the dock, with the page at its top. */
+        const clear = async (what: string, target: Locator) => {
+          await expect(target).toBeVisible();
+          await expect(page.getByTestId('keyboard')).toBeVisible();
+          await page.evaluate(() => document.fonts.ready);
+          const box = await target.evaluate((el) => {
+            const r = el.getBoundingClientRect();
+            const dock = document.querySelector('[data-dock]')!.getBoundingClientRect();
+            return { top: r.top, bottom: r.bottom, dock: dock.top, scrolled: window.scrollY };
+          });
+          expect(box.scrolled, 'the page scrolled by itself').toBe(0);
+          expect(box.top, `${what} is above the screen`).toBeGreaterThanOrEqual(0);
+          expect(
+            box.bottom,
+            `${what} ends ${Math.round(box.bottom)}px down, behind the dock from ${Math.round(box.dock)}px`,
+          ).toBeLessThanOrEqual(box.dock);
+        };
+        await page.goto('chords/drill');
+        await clear('Start', page.getByTestId('start-drill'));
+        // With inversions the chord has a line more, the tallest round there is.
+        await page.getByRole('button', { name: 'Inversions' }).click();
+        await page.evaluate(() => window.scrollTo(0, 0));
+        await page.getByTestId('start-drill').click();
+        await clear('Hear it', page.getByRole('button', { name: 'Hear it' }));
+        for (let i = 0; i < 10; i++) {
+          await clear("the chord's words", page.getByTestId('drill-hint'));
+          await page.getByRole('button', { name: 'Skip' }).click();
+        }
+        await clear('Go again', page.getByRole('button', { name: 'Go again' }));
+      });
+    });
+  }
 });
