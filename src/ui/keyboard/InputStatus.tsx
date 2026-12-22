@@ -15,7 +15,14 @@ import styles from './KeyboardDock.module.css';
  * and how to switch. A touch-only device gets tap guidance, not a map of
  * computer keys it has no way to press.
  */
-export function InputStatus({ octaveShift }: { octaveShift: number }) {
+export function InputStatus({
+  octaveShift,
+  canHideKeys = true,
+}: {
+  octaveShift: number;
+  /** Whether the shortcut that hides the keys works here; it is only explained where it does. */
+  canHideKeys?: boolean;
+}) {
   const input = useActiveInput();
   const touchOnly = useTouchOnly();
   const [open, setOpen] = useState(false);
@@ -62,7 +69,9 @@ export function InputStatus({ octaveShift }: { octaveShift: number }) {
               : 'Click the keys, or drag along them to run from note to note. On a touch screen, tap them.'}
           </p>
         </section>
-        {touchOnly ? null : <ComputerKeysPart octaveShift={octaveShift} />}
+        {touchOnly ? null : (
+          <ComputerKeysPart octaveShift={octaveShift} canHideKeys={canHideKeys} />
+        )}
         <MidiPart />
       </div>
     </span>
@@ -70,7 +79,13 @@ export function InputStatus({ octaveShift }: { octaveShift: number }) {
 }
 
 /** The computer keys, read from computerKeys.ts: the row they sit on, and the notes they play now. */
-function ComputerKeysPart({ octaveShift }: { octaveShift: number }) {
+function ComputerKeysPart({
+  octaveShift,
+  canHideKeys,
+}: {
+  octaveShift: number;
+  canHideKeys: boolean;
+}) {
   const map = computerKeyMap(octaveShift);
   return (
     <section className={styles.howToPart}>
@@ -87,10 +102,12 @@ function ComputerKeysPart({ octaveShift }: { octaveShift: number }) {
         <kbd>{OCTAVE_KEYS.down.label}</kbd> and <kbd>{OCTAVE_KEYS.up.label}</kbd> move them down and
         up an octave.
       </p>
-      <p>
-        <kbd>{HIDE_KEYS_KEY.label}</kbd> hides the keys on screen and shows them again. They stay
-        while notes fall onto them.
-      </p>
+      {canHideKeys ? (
+        <p>
+          <kbd>{HIDE_KEYS_KEY.label}</kbd> hides the keys on screen and shows them again. They stay
+          while notes fall onto them.
+        </p>
+      ) : null}
     </section>
   );
 }

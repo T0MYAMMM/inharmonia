@@ -614,7 +614,7 @@ export function MidiWorkspace({ initial, song }: MidiWorkspaceProps) {
       </div>
       {showKeys ? (
         <div className={styles.inlineKeys} data-testid="midi-keyboard">
-          <KeyboardDock />
+          <KeyboardDock keepKeys />
         </div>
       ) : null}
       {showKeys ? (

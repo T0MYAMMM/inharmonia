@@ -41,6 +41,25 @@ test.describe('Hide keys', () => {
     await expect(page.getByTestId('toggle-keys')).toHaveText('Show keys');
   });
 
+  test('the Keyboard page and the Studio always show their keys', async ({ page }) => {
+    await page.goto(SONG);
+    await page.getByTestId('toggle-keys').click();
+    await page.goto('keyboard');
+    await expect(page.getByTestId('keyboard')).toBeVisible();
+    await expect(page.getByTestId('toggle-keys')).toHaveCount(0);
+    await page.keyboard.press('b');
+    await expect(page.getByTestId('keyboard')).toBeVisible();
+
+    await page.goto('studio');
+    await page.getByTestId('studio-new-midi').click();
+    await page.getByTestId('midi-keyboard-toggle').click();
+    await expect(page.getByTestId('keyboard')).toBeVisible();
+    await expect(page.getByTestId('toggle-keys')).toHaveCount(0);
+
+    await page.goto(SONG);
+    await expect(page.getByTestId('toggle-keys')).toHaveText('Show keys');
+  });
+
   test('B toggles them, not while typing, and How to play says so', async ({ page, isMobile }) => {
     test.skip(isMobile, 'computer keys');
     await page.goto('chords');

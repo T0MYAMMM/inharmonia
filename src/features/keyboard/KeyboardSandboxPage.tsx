@@ -47,7 +47,7 @@ export function KeyboardSandboxPage() {
         <TimingCard />
       </div>
       {/* The page's Sound card says what the sound is doing; the dock stays quiet about it. */}
-      <KeyboardDock notice={false} />
+      <KeyboardDock notice={false} keepKeys />
     </>
   );
 }

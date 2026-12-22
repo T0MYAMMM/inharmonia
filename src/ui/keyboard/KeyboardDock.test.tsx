@@ -120,4 +120,14 @@ describe('Hide keys', () => {
     rerender(<KeyboardDock />);
     expect(screen.queryByTestId('keyboard')).toBeNull();
   });
+
+  it('keeps the keys where they are the point of the page, and does not offer to hide them', () => {
+    useSettings.setState({ showKeys: false });
+    render(<KeyboardDock keepKeys />);
+    expect(screen.getByTestId('keyboard')).toBeInTheDocument();
+    expect(screen.queryByTestId('toggle-keys')).toBeNull();
+    expect(screen.getByTestId('how-to-play')).not.toHaveTextContent('hides the keys');
+    fireEvent.keyDown(document.body, { code: 'KeyB' });
+    expect(useSettings.getState().showKeys).toBe(false);
+  });
 });

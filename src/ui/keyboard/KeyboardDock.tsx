@@ -40,6 +40,8 @@ export interface KeyboardDockProps {
   /** What the sound is doing, in the legend. Off where the page says it itself (the Keyboard page). */
   notice?: boolean;
   showTarget?: boolean;
+  /** The keys are what the page is for (the Keyboard page, the Studio): they can't be hidden here. */
+  keepKeys?: boolean;
   /** Falling-note layer above the same sticky interactive keyboard. */
   roll?: ReactNode;
   /** Controls flanking the SAME scroll-aligned playable piano in Full Screen. */
@@ -55,6 +57,7 @@ export function KeyboardDock({
   action,
   notice = true,
   showTarget = false,
+  keepKeys = false,
   roll,
   fullScreenControls,
 }: KeyboardDockProps) {
@@ -64,9 +67,9 @@ export function KeyboardDock({
   const showHints = useSettings((s) => s.showKeyHints);
   const showKeys = useSettings((s) => s.showKeys);
   const set = useSettings((s) => s.set);
-  // Falling notes land on the keys, so the keys stay with the roll whatever was chosen;
-  // the choice is kept, and is back with the next view.
-  const canHide = !roll;
+  // Falling notes land on the keys, so the keys stay with the roll whatever was chosen, as they do
+  // where they are the point of the page. The choice is kept, and is back with the next view.
+  const canHide = !roll && !keepKeys;
   const keysShown = showKeys || !canHide;
   // What the toggle just did, for a screen reader; empty until it is used.
   const [keysSaid, setKeysSaid] = useState('');
@@ -221,7 +224,7 @@ export function KeyboardDock({
               >
                 {fullScreen ? 'Exit full screen' : 'Full screen'}
               </button>
-            ) : (
+            ) : canHide ? (
               <button
                 className={styles.keysButton}
                 type="button"
@@ -230,7 +233,7 @@ export function KeyboardDock({
               >
                 {keysShown ? 'Hide keys' : 'Show keys'}
               </button>
-            )}
+            ) : null}
             {action && !fullScreen ? (
               <Button
                 variant="primary"
@@ -241,7 +244,7 @@ export function KeyboardDock({
                 {action.label}
               </Button>
             ) : null}
-            <InputStatus octaveShift={shift} />
+            <InputStatus octaveShift={shift} canHideKeys={canHide} />
             <span className={styles.keysHint} data-testid="keys-range">
               Keys {first.label} to {last.label} play {keyName(first.midi)} to {keyName(last.midi)},{' '}
               {OCTAVE_KEYS.down.label} and {OCTAVE_KEYS.up.label} shift octave

@@ -52,8 +52,8 @@ export function AboutPage() {
             <kbd>Space</kbd> plays and pauses in the song, progression and fill players.
           </li>
           <li>
-            <kbd>{HIDE_KEYS_KEY.label}</kbd> hides the keys on screen, on any page with a keyboard,
-            and shows them again.
+            <kbd>{HIDE_KEYS_KEY.label}</kbd> hides the keys on screen and shows them again. They
+            stay on the Keyboard page, in the Studio and while notes fall onto them.
           </li>
           <li>
             In ear training, number keys pick an answer and <kbd>Enter</kbd> moves on.
