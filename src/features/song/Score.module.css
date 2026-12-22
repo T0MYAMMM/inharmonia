@@ -74,21 +74,25 @@
   font-variant-numeric: tabular-nums;
 }
 
+/*
+ * Chords share the bar by their beats, but none is narrower than its symbol:
+ * when they no longer fit on a line they go on to the next, in beat order.
+ */
 .chords {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
   min-width: 0;
 }
 
+/* A symbol wider than the whole bar, on a phone, breaks rather than being cut. */
 .chord {
-  min-width: 0;
+  min-width: fit-content;
   color: var(--dusk-text);
   font-weight: 800;
   letter-spacing: -0.02em;
   line-height: 1.05;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .chordText {
@@ -100,9 +104,6 @@
   font-size: 0.7rem;
   font-weight: 600;
   color: var(--muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .numeral {
@@ -147,16 +148,12 @@
   font-weight: 600;
 }
 
-/* Let the target ring show outside the chord's text box. */
-.chord[data-state='target'] {
-  overflow: visible;
-}
-
+/* The ring sits outside the symbol's box, so becoming the target moves no chord to another line. */
 .chord[data-state='target'] .chordText {
   border-radius: 6px;
   box-shadow: 0 0 0 2px var(--dusk);
   padding: 0 4px;
-  margin-left: -4px;
+  margin: 0 -4px;
   animation: chord-pulse var(--pulse-ms) ease-in-out infinite;
 }
 

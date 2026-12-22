@@ -558,3 +558,115 @@ test.describe('The chord drill beside the keyboard', () => {
     });
   }
 });
+
+test.describe('Long chord symbols', () => {
+  for (const [name, use] of [
+    ['a 1366x768 laptop', { viewport: { width: 1366, height: 768 } }],
+    [
+      'an iPad held upright',
+      { viewport: { width: 820, height: 1180 }, hasTouch: true, isMobile: true },
+    ],
+    ['a phone', { viewport: { width: 360, height: 780 }, hasTouch: true, isMobile: true }],
+  ] as const) {
+    test.describe(`on ${name}`, () => {
+      test.use(use);
+      test.beforeEach(({ browserName: _ }, info) => {
+        test.skip(info.project.name !== 'desktop', 'the size is set here; once is enough');
+      });
+
+      test('are never cut in a crowded bar, and keep their order', async ({ page }) => {
+        const chart = {
+          kind: 'chart',
+          id: 'long-symbols',
+          title: 'Long symbols',
+          source: { kind: 'user' },
+          updated: '2026-01-01T00:00:00.000Z',
+          chart: {
+            key: { tonic: 'F#', mode: 'minor' },
+            tempo: 84,
+            meter: { beats: 4, unit: 4 },
+            sections: [
+              {
+                id: 'a',
+                label: 'Verse',
+                type: 'verse',
+                repeat: 1,
+                bars: [
+                  'F#m7b5/C# Bbmaj7#11/D G#dim7/B C#7b9#11/E#',
+                  'Bbmaj7#11/D . . C#7sus4',
+                  'C',
+                ],
+              },
+            ],
+            form: ['a'],
+          },
+          view: {
+            transpose: 0,
+            simplify: 'original',
+            style: 'triad-root',
+            showFunction: true,
+            showLyrics: true,
+          },
+        };
+        await page.goto('songs');
+        await page.getByTestId('import-file').setInputFiles({
+          name: 'long-symbols.json',
+          mimeType: 'application/json',
+          buffer: Buffer.from(
+            JSON.stringify({
+              format: 'inharmonia',
+              version: 3,
+              exportedAt: '2026-01-01T00:00:00.000Z',
+              items: [chart],
+            }),
+          ),
+        });
+        await page.getByTestId('import-confirm').click();
+        await page.getByRole('link', { name: /Long symbols/ }).click();
+        const bars = page.locator('[data-score-view] [data-bar]');
+        await expect(bars).toHaveCount(3);
+        await page.evaluate(() => document.fonts.ready);
+
+        /** Each chord's text against its own box and its bar, and where it sits. */
+        const chords = () =>
+          bars.evaluateAll((all) =>
+            all.flatMap((bar) =>
+              [...bar.querySelectorAll<HTMLElement>('[class*="_chord_"]')].map((chord) => {
+                const range = document.createRange();
+                range.selectNodeContents(chord);
+                const text = Math.max(...[...range.getClientRects()].map((r) => r.right));
+                const box = chord.getBoundingClientRect();
+                return {
+                  bar: Number((bar as HTMLElement).dataset.bar),
+                  symbol: chord.firstElementChild!.textContent,
+                  cut: text > box.right + 1.5 || text > bar.getBoundingClientRect().right,
+                  left: box.left,
+                  top: box.top,
+                };
+              }),
+            ),
+          );
+        const placed = await chords();
+        expect(placed.filter((c) => c.cut)).toEqual([]);
+        const first = placed.filter((c) => c.bar === 0);
+        expect(first.map((c) => c.symbol)).toEqual([
+          'F♯m7♭5/C♯',
+          'B♭maj7♯11/D',
+          'G♯dim7/B',
+          'C♯7♭9♯11/E♯',
+        ]);
+        for (const [i, c] of first.entries()) {
+          const before = first[i - 1];
+          if (before)
+            expect(c.top > before.top || (c.top === before.top && c.left > before.left)).toBe(true);
+        }
+
+        // The practice target's ring moves no chord to another line.
+        const tops = (list: typeof placed) => list.map((c) => Math.round(c.top - list[0]!.top));
+        await page.getByRole('radio', { name: 'Practice' }).click();
+        await expect(page.locator('[data-score-view] [data-state="target"]')).toHaveCount(1);
+        expect(tops(await chords())).toEqual(tops(placed));
+      });
+    });
+  }
+});
