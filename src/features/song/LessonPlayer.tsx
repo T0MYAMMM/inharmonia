@@ -6,6 +6,7 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from 'react';
+import { flushSync } from 'react-dom';
 import { BREAKPOINTS, useMediaQuery } from '@/app/hooks';
 import { audio, getTransport, lights, notes } from '@/app/services';
 import { describeChange, type VoicingChange } from '@/core/charts';
@@ -27,6 +28,7 @@ import { Score, type FallingViewOptions } from './Score';
 import { FallingNotes } from './FallingNotes';
 import { SongController, type SongMode } from './SongController';
 import { TransportRow } from './TransportRow';
+import { useFocusMode } from './useFocusMode';
 import { useSetUp } from './useSetUp';
 import styles from './SongPage.module.css';
 
@@ -142,6 +144,7 @@ export function LessonPlayer({
   const compact = useMediaQuery(BREAKPOINTS.compact);
   const playOffscreen = useOffscreen(transportRef, '0px 0px -35% 0px');
   const { setUpRef, goToSetUp, inSetUp } = useSetUp();
+  const { focused, setFocused, said } = useFocusMode();
 
   useEffect(() => {
     ctrl.attach();
@@ -238,8 +241,19 @@ export function LessonPlayer({
           notation={notation}
           buttonsRef={transportRef}
         >
-          <Button className={styles.toSetUp} onClick={goToSetUp} data-testid="to-set-up">
+          <Button
+            className={styles.toSetUp}
+            onClick={() => {
+              // Focus hides the set-up: leave it first, so there is somewhere to go.
+              if (focused) flushSync(() => setFocused(false));
+              goToSetUp();
+            }}
+            data-testid="to-set-up"
+          >
             Set-up
+          </Button>
+          <Button onClick={() => setFocused(!focused)} data-testid="focus-mode">
+            {focused ? 'Exit focus' : 'Focus'}
           </Button>
         </TransportRow>
         <ProgressTrack ref={progressRef} label={`Position in the ${what}`} />
@@ -264,6 +278,9 @@ export function LessonPlayer({
         <p className="visually-hidden" role="status" aria-live="polite" data-testid="practice-said">
           {snap.announcement}
         </p>
+        <p className="visually-hidden" aria-live="polite" data-testid="focus-said">
+          {said}
+        </p>
       </div>
       {/* What shapes the lesson, set before you play: it scrolls away with the page. */}
       <div
@@ -272,6 +289,7 @@ export function LessonPlayer({
         tabIndex={-1}
         role="group"
         aria-label="Set-up"
+        hidden={focused}
         data-player-setup
       >
         <div className={styles.row}>
@@ -359,7 +377,7 @@ export function LessonPlayer({
         ) : null}
         {settings}
       </div>
-      {belowControls}
+      {focused ? null : belowControls}
 
       <Score
         compiled={compiled}
@@ -377,6 +395,7 @@ export function LessonPlayer({
         fallingSelected={fallingOptions}
         onSelectBar={(i) => ctrl.selectBar(i)}
         // Practice moves on only when you play, so there the score always follows.
+        focused={focused}
         holdFollow={practice ? undefined : inSetUp}
         {...(lyrics ? { lyrics } : {})}
       />

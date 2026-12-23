@@ -58,6 +58,10 @@
   scroll-margin-top: 80px;
 }
 
+.setUp[hidden] {
+  display: none;
+}
+
 .setUp:focus {
   outline: none;
 }
@@ -111,8 +115,22 @@
     position: static;
   }
 
+  /* In Focus there is no page to scroll back up: the row stays, without the tempo. */
+  :global(:root[data-focus-mode]) .panel {
+    position: sticky;
+  }
+
+  :global(:root[data-focus-mode]) .tempo {
+    display: none;
+  }
+
   .toSetUp {
     display: none;
+  }
+
+  /* The way out of Focus sits beside the buttons, and where you are under them. */
+  .position {
+    order: 1;
   }
 
   .tempo {

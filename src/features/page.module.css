@@ -124,3 +124,8 @@
   display: grid;
   gap: var(--space-2);
 }
+
+/* A player in Focus (useFocusMode) hides its page's title. */
+:global(:root[data-focus-mode]) .header {
+  display: none;
+}

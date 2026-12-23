@@ -223,3 +223,12 @@
     min-height: var(--control-height);
   }
 }
+
+/* A player in Focus (useFocusMode): the site steps aside, and the row is at the very top. */
+:global(:root[data-focus-mode]) :is(.header, .footer) {
+  display: none;
+}
+
+:global(:root[data-focus-mode]) .main {
+  padding-top: env(safe-area-inset-top);
+}

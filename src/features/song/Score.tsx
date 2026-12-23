@@ -37,6 +37,8 @@ export interface ScoreProps {
   targetChipId: string | null;
   targetChordId: string | null;
   targetBeat: number;
+  /** Focus: the page around the score is hidden. */
+  focused?: boolean;
   /** True while the page must stay where it is: the current bar is not scrolled into view. */
   holdFollow?: () => boolean;
   onSelectBar: (index: number) => void;
@@ -113,7 +115,9 @@ export function Score(props: ScoreProps) {
   const currentRef = useRef<HTMLDivElement | null>(null);
   const current = compiled.bars[currentBar] ?? compiled.bars[0]!;
   const sectionAt = [...sections].reverse().find((sec) => sec.startIndex <= current.index);
-  useScrollIntoView(currentRef, currentBar, shownView, props.holdFollow);
+  // Focus moves everything on the page: the current bar is brought back like after a new view.
+  const layout = `${shownView}${props.focused ? ' focused' : ''}`;
+  useScrollIntoView(currentRef, currentBar, layout, props.holdFollow);
 
   const card = (bar: CompiledBar, follow: boolean) => {
     const isCurrent = bar.index === currentBar;
@@ -540,10 +544,10 @@ function groupSections(bars: CompiledBar[]) {
 function useScrollIntoView(
   ref: React.RefObject<HTMLDivElement | null>,
   bar: number,
-  view: ScoreView,
+  view: string,
   hold?: () => boolean,
 ) {
-  const shown = useRef<{ bar: number; view: ScoreView } | null>(null);
+  const shown = useRef<{ bar: number; view: string } | null>(null);
   useEffect(() => {
     const before = shown.current;
     shown.current = { bar, view };

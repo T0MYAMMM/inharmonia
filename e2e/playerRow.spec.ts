@@ -106,3 +106,81 @@ test.describe('Set-up', () => {
     await expect(current).toBeInViewport();
   });
 });
+
+test.describe('Focus', () => {
+  const siteHeader = (page: Page) => page.getByRole('navigation', { name: 'Main' });
+  const title = (page: Page) => page.getByRole('heading', { level: 1 });
+
+  test('leaves the row, the score and the keys, in all three views', async ({ page, isMobile }) => {
+    await page.goto(SONG);
+    const focus = page.getByTestId('focus-mode');
+    await expect(focus).toHaveText('Focus');
+    await focus.click();
+    await expect(focus).toHaveText('Exit focus');
+    await expect(focus).toBeFocused();
+    await expect(page.getByTestId('focus-said')).toContainText('Focus is on');
+    await expect(siteHeader(page)).toBeHidden();
+    await expect(title(page)).toBeHidden();
+    await expect(page.locator('[data-player-setup]')).toBeHidden();
+    for (const view of ['Follow along', 'Falling notes', 'Overview']) {
+      await page.getByRole('radio', { name: view }).click();
+      await expect(page.getByTestId('play')).toBeInViewport();
+      await expect(focus).toBeInViewport();
+      await expect(page.getByTestId('keyboard')).toBeVisible();
+    }
+    // The way out stays in reach, on a phone too.
+    await page.evaluate(() => window.scrollTo(0, 900));
+    await expect(focus).toBeInViewport({ ratio: 1 });
+    const height = await page
+      .locator('[data-sticky-panel]')
+      .evaluate((el) => el.getBoundingClientRect().height);
+    expect(height).toBeLessThanOrEqual(isMobile ? 104 : 76);
+    await focus.click();
+    await expect(siteHeader(page)).toBeVisible();
+    await expect(title(page)).toBeVisible();
+    await expect(focus).toBeFocused();
+  });
+
+  test('leaves the keys as they were', async ({ page }) => {
+    await page.goto(SONG);
+    await page.getByTestId('toggle-keys').click();
+    await page.getByTestId('focus-mode').click();
+    await expect(page.getByTestId('keyboard')).toHaveCount(0);
+    await page.getByRole('radio', { name: 'Falling notes' }).click();
+    await expect(page.getByTestId('keyboard')).toBeVisible(); // the notes land on them
+  });
+
+  test('Escape closes an open popover first, then Focus; leaving the page ends it', async ({
+    page,
+  }) => {
+    await page.goto(SONG);
+    const focus = page.getByTestId('focus-mode');
+    await focus.click();
+    await page.getByTestId('input-status').click();
+    await expect(page.getByTestId('how-to-play')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('how-to-play')).toBeHidden();
+    await expect(focus).toHaveText('Exit focus');
+    await page.keyboard.press('Escape');
+    await expect(focus).toHaveText('Focus');
+    await expect(siteHeader(page)).toBeVisible();
+
+    await page.goto('songs');
+    await page.getByRole('link', { name: 'Ode to Joy', exact: true }).click();
+    await focus.click();
+    await expect(siteHeader(page)).toBeHidden();
+    await page.goBack();
+    await expect(siteHeader(page)).toBeVisible();
+  });
+
+  test('Set-up leaves Focus and goes there', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'on a phone Exit focus is the way back');
+    await page.goto(SONG);
+    await page.getByTestId('focus-mode').click();
+    await page.evaluate(() => window.scrollTo(0, 900));
+    await page.getByTestId('to-set-up').click();
+    await expect(page.locator('[data-player-setup]')).toBeFocused();
+    await expect(page.getByRole('radiogroup', { name: 'Mode' })).toBeInViewport();
+    await expect(page.getByTestId('focus-mode')).toHaveText('Focus');
+  });
+});
