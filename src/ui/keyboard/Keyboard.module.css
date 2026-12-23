@@ -1,5 +1,6 @@
 .scroller {
   --w: 34px;
+  --key-h: 132px;
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior-x: contain;
@@ -12,12 +13,29 @@
    Responsive height leaves room to see the song and use the keyboard on phones. */
 .roll {
   width: 100%;
-  height: clamp(80px, 18vh, 150px);
+  /* The dock (the notes, the keys and its line) takes half the screen at most. */
+  height: max(min(18vh, 150px), 50dvh - var(--key-h) - 70px);
   margin: 0 auto;
   position: relative;
   overflow: hidden;
   pointer-events: none;
   background: linear-gradient(#101a2c, #1c3047);
+}
+
+/* In Focus only the player's row and the choice of view are above it. */
+:global(:root[data-focus-mode]) .roll {
+  height: clamp(80px, 100dvh - var(--key-h) - 260px, 70vh);
+}
+
+/* A phone keeps Play in sight above the keys. */
+@media (max-width: 600px) {
+  :root:not([data-focus-mode]) .roll {
+    height: clamp(80px, 18vh, 150px);
+  }
+
+  :global(:root[data-focus-mode]) .roll {
+    height: clamp(80px, 100dvh - var(--key-h) - 340px, 70vh);
+  }
 }
 
 @media (max-height: 500px) {
@@ -28,7 +46,7 @@
 
 .keyboard {
   position: relative;
-  height: var(--key-h, 132px);
+  height: var(--key-h);
   margin: 0 auto;
   user-select: none;
   -webkit-user-select: none;
@@ -39,8 +57,6 @@
 @media (max-width: 600px) {
   .scroller {
     --w: 30px;
-  }
-  .keyboard {
     --key-h: 108px;
   }
 }
@@ -50,8 +66,6 @@
 @media (pointer: coarse) {
   .scroller {
     --w: 48px;
-  }
-  .keyboard {
     --key-h: 180px;
   }
 }
@@ -59,8 +73,6 @@
 @media (pointer: coarse) and (max-width: 600px) {
   .scroller {
     --w: 40px;
-  }
-  .keyboard {
     --key-h: 150px;
   }
 }
@@ -69,8 +81,6 @@
 @media (pointer: coarse) and (max-height: 500px) {
   .scroller {
     --w: 40px;
-  }
-  .keyboard {
     --key-h: 120px;
   }
 }
