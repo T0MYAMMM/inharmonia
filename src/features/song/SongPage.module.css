@@ -54,7 +54,7 @@
 .setUp {
   display: grid;
   gap: var(--space-3);
-  margin: var(--space-2) 0 var(--space-5);
+  margin: var(--space-2) 0 var(--space-4);
   scroll-margin-top: 80px;
 }
 
@@ -233,14 +233,14 @@
   width: 100%;
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
-  padding: var(--space-2) var(--space-3);
+  padding: 0 var(--space-3);
   background: var(--surface);
 }
 
 .arrangement summary {
   cursor: pointer;
   font-weight: 700;
-  min-height: var(--control-height-small);
+  min-height: var(--control-height);
   align-content: center;
 }
 

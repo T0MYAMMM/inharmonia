@@ -60,6 +60,7 @@ export function MySongPage() {
       <PageHeader
         crumb={{ to: '/songs', label: 'Songs' }}
         title={song.lesson.title}
+        player
         tags={<PrivateBadge />}
         lede={`${keyName(song.lesson.key)}, ${song.lesson.meter.beats}/${song.lesson.meter.unit}, ${song.lesson.bars.length} bars. ${bytes ? `Recording kept, ${formatBytes(bytes)}.` : 'No recording kept.'}`}
         actions={

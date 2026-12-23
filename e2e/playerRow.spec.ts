@@ -38,6 +38,38 @@ for (const [name, use] of [
       test.skip(info.project.name !== 'desktop', 'the size is set here; once is enough');
     });
 
+    test('the first bars are in the first screen, and falling notes leave Play in it', async ({
+      page,
+    }) => {
+      const top = (s: string) =>
+        page
+          .locator(s)
+          .first()
+          .evaluate((el) => el.getBoundingClientRect().top);
+      for (const route of [SONG, PROGRESSION]) {
+        await page.goto(route);
+        await expect(page.getByTestId('play')).toBeVisible();
+        await page.evaluate(() => document.fonts.ready);
+        // Far enough to read the bar's number and its chords.
+        expect((await top('[data-dock]')) - (await top('[data-bar="0"]'))).toBeGreaterThan(45);
+      }
+      await page.goto(SONG);
+      await page.getByRole('radio', { name: 'Falling notes' }).click();
+      const roll = page.getByTestId('keyboard-roll');
+      const height = () => roll.evaluate((el) => el.getBoundingClientRect().height);
+      await page.evaluate(() => window.scrollTo(0, 0));
+      const mode = page.getByRole('radiogroup', { name: 'Mode' });
+      const modeEnds = await mode.evaluate((el) => el.getBoundingClientRect().bottom);
+      expect(modeEnds).toBeLessThanOrEqual(await top('[data-dock]'));
+      const before = await height();
+      await page.getByTestId('focus-mode').click();
+      expect(await height()).toBeGreaterThan(before + 40);
+      // The views stay in reach above it.
+      const views = page.getByRole('radiogroup', { name: 'Score view' });
+      const viewsEnd = await views.evaluate((el) => el.getBoundingClientRect().bottom);
+      expect(viewsEnd).toBeLessThanOrEqual(await top('[data-dock]'));
+    });
+
     for (const route of [SONG, PROGRESSION]) {
       test(`${route}: one row in every mode, and two rows of bars or more`, async ({ page }) => {
         await page.goto(route);

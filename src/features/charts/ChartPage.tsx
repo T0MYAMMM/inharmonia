@@ -164,6 +164,7 @@ export function ChartPage() {
       <PageHeader
         crumb={{ to: '/songs', label: 'Songs' }}
         title={chart.title}
+        player
         tags={
           <>
             <PrivateBadge />

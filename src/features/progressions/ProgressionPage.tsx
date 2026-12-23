@@ -245,6 +245,7 @@ export function ProgressionPage() {
       <PageHeader
         crumb={{ to: '/progressions', label: 'Progressions' }}
         title={progression.name}
+        player
         lede={
           <>
             <p className={styles.numerals}>{prettyNumerals(progression.steps)}</p>

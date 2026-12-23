@@ -309,6 +309,22 @@ export function LessonPlayer({
             options={progression ? PROGRESSION_MODES : SONG_MODES}
             onChange={(m) => ctrl.setMode(m)}
           />
+          {practice ? null : (
+            <span className={styles.group}>
+              {!playAlong ? (
+                <Toggle pressed={snap.loop} onChange={(v) => ctrl.setLoop(v)}>
+                  Loop
+                </Toggle>
+              ) : (
+                <Toggle pressed={snap.countInOn} onChange={(v) => ctrl.setCountIn(v)}>
+                  Count-in
+                </Toggle>
+              )}
+              <Toggle pressed={metronome} onChange={(v) => setSettings({ metronome: v })}>
+                Metronome
+              </Toggle>
+            </span>
+          )}
           {progression ? (
             !practice ? (
               <span className={`${styles.group} ${styles.end}`}>
@@ -334,24 +350,6 @@ export function LessonPlayer({
             </span>
           )}
         </div>
-        {practice ? null : (
-          <div className={styles.row}>
-            <span className={styles.group}>
-              {!playAlong ? (
-                <Toggle pressed={snap.loop} onChange={(v) => ctrl.setLoop(v)}>
-                  Loop
-                </Toggle>
-              ) : (
-                <Toggle pressed={snap.countInOn} onChange={(v) => ctrl.setCountIn(v)}>
-                  Count-in
-                </Toggle>
-              )}
-              <Toggle pressed={metronome} onChange={(v) => setSettings({ metronome: v })}>
-                Metronome
-              </Toggle>
-            </span>
-          </div>
-        )}
         {practice && !progression ? (
           <div className={styles.row}>
             <Segmented

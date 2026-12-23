@@ -1,3 +1,4 @@
+import { BREAKPOINTS, useMediaQuery } from '@/app/hooks';
 import { Button } from '@/ui/Button';
 import { compiledToMidi } from '@/core/midi/adapters';
 import { downloadMidi } from '@/core/midi/smf';
@@ -44,6 +45,7 @@ export function SongView({ lesson, versions, actions, notice }: SongViewProps) {
   const [params, setParams] = useSearchParams();
   const send = useSend();
   const here = useHere();
+  const small = useMediaQuery(BREAKPOINTS.compact);
   const option = (name: string) => params.get(name) ?? '';
   const pattern = option('pattern');
   const octave = Number(option('octave'));
@@ -195,11 +197,28 @@ export function SongView({ lesson, versions, actions, notice }: SongViewProps) {
         'the song',
       ),
     });
+  // What the version is, and what else you can do with it.
+  const about = lesson.level ? <p className={page.small}>{LEVEL_NOTES[lesson.level]}</p> : null;
+  const more = (
+    <>
+      <SendToMenu items={[{ room: 'studio', note: NOTES.studio, onSelect: toStudio }]} />
+      <ExportMenu
+        build={() => exportItems({ builtInSongs: [lesson] })}
+        midi={{
+          download: () => downloadMidi(compiledToMidi(compiled)),
+          testId: 'song-midi-export',
+        }}
+      />
+      {actions}
+    </>
+  );
   return (
     <>
       <PageHeader
         crumb={{ to: '/songs', label: 'Songs' }}
         title={lesson.title}
+        player
+        actions={small ? undefined : more}
         lede={
           <>
             <p data-testid="song-credit">{creditLine(lesson.source)}</p>
@@ -223,6 +242,7 @@ export function SongView({ lesson, versions, actions, notice }: SongViewProps) {
                 ))}
               </nav>
             ) : null}
+            {small ? null : about}
           </>
         }
       />
@@ -235,22 +255,13 @@ export function SongView({ lesson, versions, actions, notice }: SongViewProps) {
         settings={arrangementControls(false)}
         fullScreenSettings={arrangementControls(true)}
         belowControls={
-          // What the version is and what else you can do with it: under the
-          // player, so Play is in the first screen on a phone.
-          <div className={styles.afterPlayer}>
-            {lesson.level ? <p className={page.small}>{LEVEL_NOTES[lesson.level]}</p> : null}
-            <div className={styles.afterActions}>
-              <SendToMenu items={[{ room: 'studio', note: NOTES.studio, onSelect: toStudio }]} />
-              <ExportMenu
-                build={() => exportItems({ builtInSongs: [lesson] })}
-                midi={{
-                  download: () => downloadMidi(compiledToMidi(compiled)),
-                  testId: 'song-midi-export',
-                }}
-              />
-              {actions}
+          // On a phone, under the player, so Play is in the first screen.
+          small ? (
+            <div className={styles.afterPlayer}>
+              {about}
+              <div className={styles.afterActions}>{more}</div>
             </div>
-          </div>
+          ) : undefined
         }
       />
       {/* Attribution, not something to read before playing: at the end of the page. */}

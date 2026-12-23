@@ -403,6 +403,7 @@ function DraftView({
       <PageHeader
         crumb={{ onClick: onBack, label: backLabel, testId: 'back-from-try' }}
         title={lesson.title}
+        player
         lede={`${keyName(lesson.key)}, ${lesson.meter.beats}/${lesson.meter.unit}, ${lesson.bars.length} bars. Not saved yet: save it from the editor to keep it.`}
       />
       <LessonPlayer key={lesson.id} compiled={compiled} variant="song" />

@@ -20,6 +20,8 @@ export interface PageHeaderProps {
   lede?: ReactNode;
   /** What you can do here, in one row that wraps. */
   actions?: ReactNode;
+  /** A page with a player: above a phone's width the header is low, so the score is in the first screen. */
+  player?: boolean;
 }
 
 /**
@@ -27,9 +29,9 @@ export interface PageHeaderProps {
  * actions. The spacing and the measure of the text are set here, so pages
  * don't set their own.
  */
-export function PageHeader({ crumb, title, tags, lede, actions }: PageHeaderProps) {
+export function PageHeader({ crumb, title, tags, lede, actions, player }: PageHeaderProps) {
   return (
-    <header className={styles.header}>
+    <header className={styles.header} data-player={player || undefined}>
       {crumb ? (
         <p className={styles.crumb}>
           <CrumbControl crumb={crumb} />
