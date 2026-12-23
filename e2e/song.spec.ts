@@ -129,7 +129,7 @@ test.describe('song player', () => {
     await expect(dock).toHaveAttribute('data-falling', 'true');
     await page.locator('[data-midi="76"]').click(); // Ode starts on E5; the same piano is playable.
     await expect(page.getByTestId('counts')).toHaveText('1 hit, 0 misses');
-    await expect(page.getByTestId('play')).toBeDisabled();
+    await expect(page.getByTestId('play')).toHaveCount(0); // Hear it is in its place
     await page.getByRole('radio', { name: 'Overview' }).click();
     await expect(page.locator('[data-score-view]')).toHaveAttribute('data-score-view', 'overview');
     await expect(page.getByTestId('keyboard')).toHaveCount(1);
@@ -267,7 +267,7 @@ test.describe('song player', () => {
     await expect(loop).toHaveAttribute('aria-pressed', loopAfter);
     await expect(metro).toHaveAttribute('aria-pressed', metroAfter);
     await expect(
-      page.locator('[data-sticky-panel]').getByRole('button', { name: 'Loop' }),
+      page.locator('[data-player-setup]').getByRole('button', { name: 'Loop' }),
     ).toHaveAttribute('aria-pressed', loopAfter);
 
     const tempo = controls.getByTestId('fullscreen-tempo');
@@ -283,7 +283,7 @@ test.describe('song player', () => {
     await melody.click();
     await expect(melody).toHaveAttribute('aria-pressed', 'false');
     await expect(
-      page.locator('[data-sticky-panel]').getByRole('button', { name: 'Melody' }),
+      page.locator('[data-player-setup]').getByRole('button', { name: 'Melody' }),
     ).toHaveAttribute('aria-pressed', 'false');
 
     await controls.getByTestId('fullscreen-countin').selectOption('1');
@@ -310,7 +310,7 @@ test.describe('song player', () => {
       .click();
     await expect(
       page
-        .locator('[data-sticky-panel]')
+        .locator('[data-player-setup]')
         .getByRole('radiogroup', { name: 'Practice hand' })
         .getByRole('radio', { name: 'Both hands' }),
     ).toBeChecked();
@@ -368,7 +368,7 @@ test.describe('song player', () => {
   test('practice: waits for the right note, counts hits and misses', async ({ page, isMobile }) => {
     await open(page);
     await page.getByRole('radio', { name: 'Practice' }).click();
-    await expect(page.getByTestId('play')).toBeDisabled();
+    await expect(page.getByTestId('play')).toHaveCount(0); // Hear it is in its place
     const hands = page.getByRole('radiogroup', { name: 'Practice hand' });
     await expect(hands.getByRole('radio', { name: 'Right hand' })).toBeChecked();
     await expect(hands.getByRole('radio', { name: 'Left hand' })).not.toHaveAttribute(

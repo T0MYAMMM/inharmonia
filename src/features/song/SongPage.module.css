@@ -1,14 +1,65 @@
+/* The one row that stays with the score while it scrolls. */
 .panel {
   position: sticky;
   top: 0;
   z-index: 10;
   display: grid;
-  gap: var(--space-3);
-  margin: 0 calc(-1 * var(--space-2)) var(--space-5);
-  padding: var(--space-3) var(--space-2);
+  gap: var(--space-2);
+  margin: 0 calc(-1 * var(--space-2));
+  padding: var(--space-2);
   background: color-mix(in srgb, var(--bg) 94%, transparent);
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
+}
+
+.transport {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+/* The buttons, the tempo and the ways out keep their places; where you are takes the rest. */
+.position {
+  flex: 1 1 10rem;
+  min-width: 0;
+  font-weight: 600;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+
+.tempo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.875rem;
+}
+
+.tempo label {
+  color: var(--muted);
+  font-weight: var(--label-font-weight);
+}
+
+.tempo input {
+  width: 7.5rem;
+}
+
+.tempo output {
+  min-width: 4.25rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Everything set before playing. It comes to rest under the row when Set-up is pressed. */
+.setUp {
+  display: grid;
+  gap: var(--space-3);
+  margin: var(--space-2) 0 var(--space-5);
+  scroll-margin-top: 80px;
+}
+
+.setUp:focus {
+  outline: none;
 }
 
 .row {
@@ -16,10 +67,6 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
-}
-
-.spacer {
-  flex: 1;
 }
 
 /* Controls that belong together: in a row that wraps, they move as one. */
@@ -35,19 +82,6 @@
   margin-left: auto;
 }
 
-.tempo {
-  width: min(100%, 320px);
-}
-
-.statusLine {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 4px 16px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
 .chord {
   color: var(--dusk-text);
 }
@@ -59,6 +93,8 @@
 
 .counts {
   color: var(--muted);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .finished {
@@ -70,10 +106,49 @@
 }
 
 @media (max-width: 600px) {
+  /* The set-up is right under the row here, and the row scrolls away with it. */
   .panel {
     position: static;
+  }
+
+  .toSetUp {
+    display: none;
+  }
+
+  .tempo {
+    flex: 1 1 100%;
+  }
+
+  .tempo input {
+    flex: 1;
+  }
+
+  .setUp {
     gap: var(--space-2);
     margin-bottom: var(--space-4);
+  }
+}
+
+/* Held upright, a tablet's row is short: the slider says it is the tempo by its bpm. */
+@media (min-width: 601px) and (max-width: 960px) {
+  .transport {
+    column-gap: var(--space-2);
+  }
+
+  .tempo label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .tempo input {
+    width: 6rem;
+  }
+
+  .position {
+    flex-basis: 7rem;
   }
 }
 

@@ -37,6 +37,8 @@ export interface ScoreProps {
   targetChipId: string | null;
   targetChordId: string | null;
   targetBeat: number;
+  /** True while the page must stay where it is: the current bar is not scrolled into view. */
+  holdFollow?: () => boolean;
   onSelectBar: (index: number) => void;
   /** Share the selected roll settings with the floating keyboard dock. */
   onFallingChange?: (options: FallingViewOptions | null) => void;
@@ -111,7 +113,7 @@ export function Score(props: ScoreProps) {
   const currentRef = useRef<HTMLDivElement | null>(null);
   const current = compiled.bars[currentBar] ?? compiled.bars[0]!;
   const sectionAt = [...sections].reverse().find((sec) => sec.startIndex <= current.index);
-  useScrollIntoView(currentRef, currentBar, shownView);
+  useScrollIntoView(currentRef, currentBar, shownView, props.holdFollow);
 
   const card = (bar: CompiledBar, follow: boolean) => {
     const isCurrent = bar.index === currentBar;
@@ -539,6 +541,7 @@ function useScrollIntoView(
   ref: React.RefObject<HTMLDivElement | null>,
   bar: number,
   view: ScoreView,
+  hold?: () => boolean,
 ) {
   const shown = useRef<{ bar: number; view: ScoreView } | null>(null);
   useEffect(() => {
@@ -546,7 +549,7 @@ function useScrollIntoView(
     shown.current = { bar, view };
     if (!before || (before.bar === bar && before.view === view)) return;
     const el = ref.current;
-    if (!el) return;
+    if (!el || (before.view === view && hold?.())) return;
     const rect = el.getBoundingClientRect();
     const dock = document.querySelector('[data-dock]');
     const panel = document.querySelector('[data-sticky-panel]');
@@ -558,5 +561,5 @@ function useScrollIntoView(
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const delta = rect.top + rect.height / 2 - (top + bottom) / 2;
     window.scrollBy?.({ top: delta, behavior: reduce ? 'auto' : 'smooth' });
-  }, [ref, bar, view]);
+  }, [ref, bar, view, hold]);
 }

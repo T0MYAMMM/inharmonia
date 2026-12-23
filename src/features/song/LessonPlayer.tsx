@@ -20,13 +20,14 @@ import { ProgressTrack } from '@/ui/ProgressTrack';
 import { RangeInput } from '@/ui/RangeInput';
 import { Segmented } from '@/ui/Segmented';
 import { Select } from '@/ui/Select';
-import { Slider } from '@/ui/Slider';
 import { Toggle } from '@/ui/Toggle';
 import { dockRangeFor, KeyboardDock } from '@/ui/keyboard';
 import { useOffscreen } from '@/ui/useOffscreen';
 import { Score, type FallingViewOptions } from './Score';
 import { FallingNotes } from './FallingNotes';
 import { SongController, type SongMode } from './SongController';
+import { TransportRow } from './TransportRow';
+import { useSetUp } from './useSetUp';
 import styles from './SongPage.module.css';
 
 const PRACTICE_HANDS = [
@@ -63,7 +64,7 @@ export interface LessonPlayerProps {
   variant: 'song' | 'progression';
   /**
    * Settings that shape the lesson (key, pattern, voicing), at the end of the
-   * sticky panel: Play and the mode come first.
+   * set-up: Play and the mode come first.
    */
   settings?: ReactNode;
   /** The same URL-controlled arrangement, rendered only inside Falling Notes fullscreen. */
@@ -140,6 +141,7 @@ export function LessonPlayer({
   const transportRef = useRef<HTMLSpanElement>(null);
   const compact = useMediaQuery(BREAKPOINTS.compact);
   const playOffscreen = useOffscreen(transportRef, '0px 0px -35% 0px');
+  const { setUpRef, goToSetUp, inSetUp } = useSetUp();
 
   useEffect(() => {
     ctrl.attach();
@@ -225,46 +227,53 @@ export function LessonPlayer({
 
   return (
     <>
+      {/* What you need while it plays, and only that: the one row that stays with the score. */}
       <div className={styles.panel} data-sticky-panel>
-        {/* Play first, so it is in the first screen on a phone; what shapes the lesson last. */}
-        <div className={styles.row}>
-          <span className={styles.group} ref={transportRef}>
-            <Button
-              variant="primary"
-              onClick={() => ctrl.playPause()}
-              disabled={practice}
-              data-testid="play"
-            >
-              {playing ? (playAlong ? 'Stop' : 'Pause') : 'Play'}
-            </Button>
-            <Button onClick={() => ctrl.restart()} disabled={practice}>
-              Restart
-            </Button>
-          </span>
-          {practice ? (
-            <span className={styles.group}>
-              <Button variant="primary" onClick={() => ctrl.hearIt()}>
-                Hear it
-              </Button>
-              <Button onClick={() => ctrl.startOver()}>Start over</Button>
-            </span>
-          ) : (
-            <span className={styles.group}>
-              {!playAlong ? (
-                <Toggle pressed={snap.loop} onChange={(v) => ctrl.setLoop(v)}>
-                  Loop
-                </Toggle>
-              ) : (
-                <Toggle pressed={snap.countInOn} onChange={(v) => ctrl.setCountIn(v)}>
-                  Count-in
-                </Toggle>
-              )}
-              <Toggle pressed={metronome} onChange={(v) => setSettings({ metronome: v })}>
-                Metronome
-              </Toggle>
-            </span>
-          )}
-        </div>
+        <TransportRow
+          ctrl={ctrl}
+          snap={snap}
+          barCount={compiled.bars.length}
+          tempo={lesson.tempo}
+          keyContext={lesson.key}
+          notation={notation}
+          buttonsRef={transportRef}
+        >
+          <Button className={styles.toSetUp} onClick={goToSetUp} data-testid="to-set-up">
+            Set-up
+          </Button>
+        </TransportRow>
+        <ProgressTrack ref={progressRef} label={`Position in the ${what}`} />
+        {snap.finished ? (
+          <p className={styles.finished} data-testid="finished">
+            Finished. {snap.finished.hits} hits and {snap.finished.misses} misses.{' '}
+            {progression ? 'Play the first chord to go again.' : 'Play the first note to go again.'}
+          </p>
+        ) : null}
+        {snap.playSummary ? (
+          <p className={styles.finished} data-testid="play-summary">
+            {snap.playSummary.onTime} of {snap.playSummary.total} on time
+            {snap.playSummary.early ? `, ${snap.playSummary.early} early` : ''}
+            {snap.playSummary.late ? `, ${snap.playSummary.late} late` : ''}
+            {snap.playSummary.missed ? `, ${snap.playSummary.missed} missed` : ''}
+            {snap.playSummary.wrongNotes
+              ? `, ${snap.playSummary.wrongNotes} wrong note${snap.playSummary.wrongNotes === 1 ? '' : 's'}`
+              : ''}{' '}
+            at {snap.tempo} bpm.
+          </p>
+        ) : null}
+        <p className="visually-hidden" role="status" aria-live="polite" data-testid="practice-said">
+          {snap.announcement}
+        </p>
+      </div>
+      {/* What shapes the lesson, set before you play: it scrolls away with the page. */}
+      <div
+        className={styles.setUp}
+        ref={setUpRef}
+        tabIndex={-1}
+        role="group"
+        aria-label="Set-up"
+        data-player-setup
+      >
         <div className={styles.row}>
           <Segmented
             label="Mode"
@@ -297,6 +306,24 @@ export function LessonPlayer({
             </span>
           )}
         </div>
+        {practice ? null : (
+          <div className={styles.row}>
+            <span className={styles.group}>
+              {!playAlong ? (
+                <Toggle pressed={snap.loop} onChange={(v) => ctrl.setLoop(v)}>
+                  Loop
+                </Toggle>
+              ) : (
+                <Toggle pressed={snap.countInOn} onChange={(v) => ctrl.setCountIn(v)}>
+                  Count-in
+                </Toggle>
+              )}
+              <Toggle pressed={metronome} onChange={(v) => setSettings({ metronome: v })}>
+                Metronome
+              </Toggle>
+            </span>
+          </div>
+        )}
         {practice && !progression ? (
           <div className={styles.row}>
             <Segmented
@@ -321,39 +348,6 @@ export function LessonPlayer({
             Play each chord on the change. The keyboard shows what is coming.
           </p>
         ) : null}
-        {!practice ? (
-          <div className={styles.tempo}>
-            <Slider
-              label="Tempo"
-              value={snap.tempo}
-              min={lesson.tempo.min}
-              max={lesson.tempo.max}
-              onChange={(v) => ctrl.setTempo(v)}
-              format={(v) => `${v} bpm`}
-            />
-          </div>
-        ) : null}
-        <ProgressTrack ref={progressRef} label={`Position in the ${what}`} />
-        <div className={styles.statusLine}>
-          <span data-testid="status-line">
-            {snap.countIn !== null ? (
-              <>Count-in, {snap.countIn}</>
-            ) : (
-              <>
-                Bar {snap.bar + 1} of {compiled.bars.length},{' '}
-                <span className={styles.chord}>
-                  {snap.chordSymbol ? formatChord(snap.chordSymbol, lesson.key, notation) : ''}
-                </span>
-              </>
-            )}
-          </span>
-          {practice ? (
-            <span className={styles.counts} data-testid="counts">
-              {snap.hits} hit{snap.hits === 1 ? '' : 's'}, {snap.misses} miss
-              {snap.misses === 1 ? '' : 'es'}
-            </span>
-          ) : null}
-        </div>
         {hint ? (
           <p className={styles.note} data-testid="voicing-hint">
             <span className={styles.chord}>
@@ -363,28 +357,7 @@ export function LessonPlayer({
             : {prettyAccidentals(hint.change.text)}.
           </p>
         ) : null}
-        {snap.finished ? (
-          <p className={styles.finished} data-testid="finished">
-            Finished. {snap.finished.hits} hits and {snap.finished.misses} misses.{' '}
-            {progression ? 'Play the first chord to go again.' : 'Play the first note to go again.'}
-          </p>
-        ) : null}
-        {snap.playSummary ? (
-          <p className={styles.finished} data-testid="play-summary">
-            {snap.playSummary.onTime} of {snap.playSummary.total} on time
-            {snap.playSummary.early ? `, ${snap.playSummary.early} early` : ''}
-            {snap.playSummary.late ? `, ${snap.playSummary.late} late` : ''}
-            {snap.playSummary.missed ? `, ${snap.playSummary.missed} missed` : ''}
-            {snap.playSummary.wrongNotes
-              ? `, ${snap.playSummary.wrongNotes} wrong note${snap.playSummary.wrongNotes === 1 ? '' : 's'}`
-              : ''}{' '}
-            at {snap.tempo} bpm.
-          </p>
-        ) : null}
         {settings}
-        <p className="visually-hidden" role="status" aria-live="polite" data-testid="practice-said">
-          {snap.announcement}
-        </p>
       </div>
       {belowControls}
 
@@ -403,6 +376,8 @@ export function LessonPlayer({
         onFallingChange={setFallingOptions}
         fallingSelected={fallingOptions}
         onSelectBar={(i) => ctrl.selectBar(i)}
+        // Practice moves on only when you play, so there the score always follows.
+        holdFollow={practice ? undefined : inSetUp}
         {...(lyrics ? { lyrics } : {})}
       />
       <KeyboardDock
