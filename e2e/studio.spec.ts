@@ -123,13 +123,11 @@ test.describe('studio', () => {
       page.$$eval('[data-layers~="target"]', (els) =>
         els.map((e) => Number((e as HTMLElement).dataset.midi)),
       );
+    // The keyboard glides to the notes it asks for: click() waits for the key to be at rest.
     const press = async (midi: number) => {
       const key = page.locator(`[data-midi="${midi}"]`);
-      await key.scrollIntoViewIfNeeded();
       const box = (await key.boundingBox())!;
-      await page.mouse.move(box.x + box.width / 2, box.y + box.height - 12);
-      await page.mouse.down();
-      await page.mouse.up();
+      await key.click({ position: { x: box.width / 2, y: box.height - 12 } });
     };
     for (const midi of [60, 64, 67]) {
       await expect.poll(target).toEqual([midi]);
