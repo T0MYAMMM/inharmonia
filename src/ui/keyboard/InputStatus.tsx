@@ -18,10 +18,13 @@ import styles from './KeyboardDock.module.css';
 export function InputStatus({
   octaveShift,
   canHideKeys = true,
+  keysHidden = false,
 }: {
   octaveShift: number;
   /** Whether the shortcut that hides the keys works here; it is only explained where it does. */
   canHideKeys?: boolean;
+  /** The keys on screen are hidden, so there is nothing to tap or click. */
+  keysHidden?: boolean;
 }) {
   const input = useActiveInput();
   const touchOnly = useTouchOnly();
@@ -48,9 +51,15 @@ export function InputStatus({
         onClick={() => setOpen((o) => !o)}
         data-testid="input-status"
       >
-        <span className={styles.inputDot} data-on={input.kind === 'midi' || undefined} />
-        {inputLabel(input)}
-        <span className="visually-hidden">, how to play</span>
+        {input.kind === 'midi' ? <span className={styles.inputDot} /> : null}
+        {keysHidden && input.kind === 'screen' ? (
+          'How to play'
+        ) : (
+          <>
+            {inputLabel(input)}
+            <span className="visually-hidden">, how to play</span>
+          </>
+        )}
       </button>
       <div
         id={popoverId}
@@ -64,6 +73,7 @@ export function InputStatus({
         <section className={styles.howToPart}>
           <h3>On screen</h3>
           <p>
+            {keysHidden ? 'The keys are hidden. Show keys brings them back. ' : ''}
             {touchOnly
               ? 'Tap the keys. Swipe the keyboard sideways to reach more of them.'
               : 'Click the keys, or drag along them to run from note to note. On a touch screen, tap them.'}
@@ -118,7 +128,12 @@ function MidiPart() {
   const set = useSettings((s) => s.set);
   let body;
   if (m.status === 'unsupported')
-    body = <p>This browser can't use MIDI keyboards. Chrome and Edge can.</p>;
+    body = (
+      <p>
+        This browser can't use MIDI keyboards. Chrome and Edge can, on a computer or an Android
+        device.
+      </p>
+    );
   else if (m.status === 'denied')
     body = <p>MIDI is blocked for this site. Allow it in the browser's site settings.</p>;
   else if (m.status !== 'ready')

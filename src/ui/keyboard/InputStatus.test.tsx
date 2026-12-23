@@ -67,6 +67,22 @@ describe('InputStatus', () => {
     expect(screen.queryByRole('list')).toBeNull();
   });
 
+  it('does not ask you to tap keys that are hidden', async () => {
+    fake.touchOnly = true;
+    fake.input = { kind: 'screen', touch: true };
+    render(<InputStatus octaveShift={0} keysHidden />);
+    await userEvent.click(screen.getByRole('button', { name: 'How to play' }));
+    expect(screen.getByText(/^The keys are hidden\. Show keys brings them back\./)).toBeVisible();
+  });
+
+  it('says where MIDI works, which on an iPad is not in Chrome', () => {
+    fake.midi = { status: 'unsupported', devices: [], selected: 'all', sustain: false };
+    render(<InputStatus octaveShift={0} />);
+    expect(screen.getByTestId('how-to-play')).toHaveTextContent(
+      'Chrome and Edge can, on a computer or an Android device.',
+    );
+  });
+
   it('connects MIDI, and picks among several inputs', async () => {
     const user = userEvent.setup();
     const { rerender } = render(<InputStatus octaveShift={0} />);
