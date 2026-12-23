@@ -51,6 +51,11 @@ export interface ScoreProps {
    * under its chords. Only the chart page passes them; they never enter the lesson.
    */
   lyrics?: readonly (string | undefined)[];
+  /**
+   * How many times a section is played in a row, by the bar it starts at. It is
+   * shown once, and its bars are those of the time that is playing.
+   */
+  repeats?: ReadonlyMap<number, number>;
 }
 
 export interface FallingViewOptions {
@@ -69,7 +74,7 @@ const VIEW_OPTIONS = [
 /** The transport remains the source of truth for the bar and note in both layouts. */
 export function Score(props: ScoreProps) {
   const { compiled, notation, mode, currentBar } = props;
-  const key = compiled.lesson.key;
+  const keyContext = compiled.lesson.key;
   const sections = groupSections(compiled.bars);
   const isSong = compiled.lesson.kind === 'song';
   const [view, setView] = useState<ScoreView>(() =>
@@ -119,15 +124,15 @@ export function Score(props: ScoreProps) {
   const layout = `${shownView}${props.focused ? ' focused' : ''}`;
   useScrollIntoView(currentRef, currentBar, layout, props.holdFollow);
 
-  const card = (bar: CompiledBar, follow: boolean) => {
+  const card = (bar: CompiledBar, follow: boolean, key: number = bar.index) => {
     const isCurrent = bar.index === currentBar;
     return (
       <BarCard
-        key={bar.index}
+        key={key}
         ref={isCurrent ? currentRef : undefined}
         bar={bar}
         barCount={compiled.bars.length}
-        keyContext={key}
+        keyContext={keyContext}
         notation={notation}
         accidentalStyle={props.accidentalStyle}
         mode={mode}
@@ -154,7 +159,7 @@ export function Score(props: ScoreProps) {
 
   return (
     <div className={styles.score} data-score-view={shownView}>
-      {notation === 'angka' ? <p className={styles.doHeader}>{doHeader(key)}</p> : null}
+      {notation === 'angka' ? <p className={styles.doHeader}>{doHeader(keyContext)}</p> : null}
       {isSong ? (
         <div className={styles.scoreTools} data-testid="score-tools">
           <Segmented label="Score view" value={view} options={VIEW_OPTIONS} onChange={pickView} />
@@ -263,12 +268,37 @@ export function Score(props: ScoreProps) {
           </p>
         </section>
       ) : (
-        sections.map((sec) => (
-          <section key={sec.startIndex} className={styles.section} aria-label={sec.title ?? 'Bars'}>
-            {sec.title ? <h2 className={styles.sectionTitle}>{sec.title}</h2> : null}
-            <div className={styles.grid}>{sec.bars.map((bar) => card(bar, false))}</div>
-          </section>
-        ))
+        sections.map((sec) => {
+          const times = props.repeats?.get(sec.startIndex) ?? 1;
+          const length = sec.bars.length / times;
+          const into = currentBar - sec.startIndex;
+          const playing = into >= 0 && into < sec.bars.length;
+          const time = playing ? Math.floor(into / length) : 0;
+          return (
+            <section
+              key={sec.startIndex}
+              className={styles.section}
+              aria-label={sec.title ?? 'Bars'}
+            >
+              {sec.title ? (
+                <h2 className={styles.sectionTitle}>
+                  {sec.title}
+                  {times > 1 ? ` ×${times}` : ''}
+                  {times > 1 && playing ? (
+                    <span className={styles.time} data-testid="section-time">
+                      time {time + 1} of {times}
+                    </span>
+                  ) : null}
+                </h2>
+              ) : null}
+              <div className={styles.grid}>
+                {sec.bars
+                  .slice(time * length, (time + 1) * length)
+                  .map((bar, i) => card(bar, false, sec.startIndex + i))}
+              </div>
+            </section>
+          );
+        })
       )}
     </div>
   );

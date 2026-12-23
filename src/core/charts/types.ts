@@ -163,3 +163,21 @@ export function emptyChart(title = ''): ChordChart {
     notes: '',
   };
 }
+
+/**
+ * The sections played more than once in a row, by the played bar each starts
+ * at: a section of 4 bars marked ×8 is one entry, however often the form has it.
+ */
+export function playedRepeats(
+  chart: Pick<ChordChart, 'form' | 'sections'>,
+): ReadonlyMap<number, number> {
+  const out = new Map<number, number>();
+  let start = 0;
+  for (const { section } of formEntries(chart)) {
+    const length = section.bars.length * section.repeat;
+    // A chart cut at the limit ends mid-way, and is written out there.
+    if (section.repeat > 1 && start + length <= LIMITS.expandedBars) out.set(start, section.repeat);
+    start += length;
+  }
+  return out;
+}

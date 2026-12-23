@@ -9,6 +9,7 @@ import {
   hasLyrics,
   playChord,
   playedLyrics,
+  playedRepeats,
   shiftLabel,
   userChartLesson,
   viewKey,
@@ -82,6 +83,7 @@ export function ChartPage() {
     () => (record && hasLyrics(record.chart) ? playedLyrics(record.chart) : null),
     [record],
   );
+  const repeats = useMemo(() => (record ? playedRepeats(record.chart) : undefined), [record]);
 
   if (record === undefined && status !== 'unavailable')
     return <p className={styles.note}>Loading…</p>;
@@ -223,6 +225,7 @@ export function ChartPage() {
         variant="progression"
         showNumerals={view.showFunction}
         {...(lyrics && view.showLyrics ? { lyrics } : {})}
+        {...(repeats ? { repeats } : {})}
         voicingHints
         belowControls={
           <>

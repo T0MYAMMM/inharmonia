@@ -79,6 +79,8 @@ export interface LessonPlayerProps {
   showNumerals?: boolean;
   /** Words under each bar of the score, by bar index (a chart's kept lyrics). */
   lyrics?: readonly (string | undefined)[];
+  /** Sections the score shows once with how often they are played, by first bar. */
+  repeats?: ReadonlyMap<number, number>;
   /**
    * Say how the hand moves into the current chord ("keep C and E, move G up 2
    * semitones to A") and mark it on the keyboard: a dot on notes that stay, a
@@ -101,6 +103,7 @@ export function LessonPlayer({
   belowControls,
   showNumerals,
   lyrics,
+  repeats,
   voicingHints = false,
 }: LessonPlayerProps) {
   const progression = variant === 'progression';
@@ -402,6 +405,7 @@ export function LessonPlayer({
         focused={focused}
         holdFollow={practice ? undefined : inSetUp}
         {...(lyrics ? { lyrics } : {})}
+        {...(repeats ? { repeats } : {})}
       />
       <KeyboardDock
         fullScreenControls={{

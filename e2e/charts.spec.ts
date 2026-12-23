@@ -183,6 +183,27 @@ test.describe('chord charts', () => {
     await expect(page.getByTestId('bar-0-2').getByTestId('bar-lyric')).toHaveCount(0);
   });
 
+  test('a section played 8 times is shown once, and follows the time that is playing', async ({
+    page,
+  }) => {
+    await page.goto('songs/charts/new');
+    await page.getByTestId('chart-title').fill('Eight times round');
+    await page.getByTestId('paste-text').fill('[Verse]\n| Am | G |\n\n[Reff] 8x\n| C | F |');
+    await page.getByTestId('paste-read').click();
+    await page.getByTestId('paste-use').click();
+    await page.getByTestId('chart-save').click();
+    await expect(page.getByRole('heading', { name: 'Reff ×8' })).toBeVisible();
+    await expect(page.locator('[data-bar]')).toHaveCount(4);
+
+    // From its second bar into the second time: the same two cards are now bars 5 and 6.
+    await page.locator('[data-bar="3"]').click();
+    await expect(page.getByTestId('section-time')).toHaveText('time 1 of 8');
+    await expect(page.getByTestId('section-time')).toHaveText('time 2 of 8', { timeout: 10_000 });
+    await expect(page.locator('[data-bar][aria-current="true"]')).toContainText('of 18, ');
+    await expect(page.locator('[data-bar]')).toHaveCount(4);
+    await page.screenshot({ path: test.info().outputPath('repeat.png') });
+  });
+
   test('lyrics sit under their bars and follow the playing bar; Show lyrics is kept', async ({
     page,
   }) => {

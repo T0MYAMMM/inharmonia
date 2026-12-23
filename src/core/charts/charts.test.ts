@@ -4,6 +4,7 @@ import { compileLesson, validateLesson } from '../content/compile';
 import { buildFile, chartItem, parseFile, stringifyFile } from '../format';
 import { compiledToMidi } from '../midi/adapters';
 import {
+  barOf,
   barWords,
   chartIssues,
   chartToLesson,
@@ -17,6 +18,7 @@ import {
   isChordLine,
   migrateChart,
   playedLyrics,
+  playedRepeats,
   tidyLyric,
   withLyric,
   withoutLyrics,
@@ -893,6 +895,19 @@ describe('charts as lessons', () => {
       source: { kind: 'user' },
       lhPattern: 'triad-root',
     });
+  });
+
+  it('says which played bars start a repeated section', () => {
+    const one = { id: 'a', label: 'A', type: 'verse' as const, repeat: 1, bars: [barOf(['C'], 4)] };
+    const twice = { ...one, id: 'b', repeat: 8, bars: [barOf(['C'], 4), barOf(['F'], 4)] };
+    const c = { sections: [one, twice], form: ['a', 'b', 'a', 'b'] };
+    expect([...playedRepeats(c)]).toEqual([
+      [1, 8],
+      [18, 8],
+    ]);
+    // Cut at the limit, the last one is not whole.
+    const long = { ...twice, bars: Array.from({ length: 32 }, () => barOf(['C'], 4)) };
+    expect([...playedRepeats({ sections: [long], form: ['b', 'b'] }).keys()]).toEqual([0]);
   });
 
   it('voices the right hand around middle C, smoothly, with numerals', () => {

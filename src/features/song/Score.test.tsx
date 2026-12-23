@@ -185,6 +185,55 @@ describe('following the current bar', () => {
   });
 });
 
+describe('a section played more than once', () => {
+  const chart = (): ScoreProps => {
+    const four = lesson('easy');
+    const bar = { chords: [{ symbol: 'C', beats: 4 }] };
+    const bars = [
+      { ...bar, section: 'Verse' },
+      bar,
+      bar,
+      bar,
+      bar,
+      bar,
+      { ...bar, section: 'End' },
+    ];
+    return {
+      ...props('easy'),
+      compiled: compileLesson({ ...four, kind: 'chart', bars }, PATTERNS),
+      repeats: new Map([[0, 3]]),
+    };
+  };
+  const shown = (el: HTMLElement) =>
+    [...el.querySelectorAll('[data-bar]')].map((b) => Number(b.getAttribute('data-bar')));
+
+  it('is shown once with its count, and its bars are those of the time playing', () => {
+    const p = chart();
+    const { container, rerender } = render(<Score {...p} />);
+    expect(shown(container)).toEqual([0, 1, 6]);
+    expect(screen.getByRole('heading', { name: /^Verse ×3/ })).toHaveTextContent('time 1 of 3');
+    rerender(<Score {...p} currentBar={3} />);
+    expect(shown(container)).toEqual([2, 3, 6]);
+    expect(screen.getByTestId('section-time')).toHaveTextContent('time 2 of 3');
+    expect(container.querySelector('[aria-current="true"]')).toHaveAttribute('data-bar', '3');
+    fireEvent.click(container.querySelector('[data-bar="2"]')!);
+    expect(p.onSelectBar).toHaveBeenLastCalledWith(2);
+    rerender(<Score {...p} currentBar={6} />);
+    expect(shown(container)).toEqual([0, 1, 6]);
+    expect(screen.queryByTestId('section-time')).toBeNull();
+  });
+
+  it('keeps focus on the bar when the next time starts', () => {
+    const p = chart();
+    const { container, rerender } = render(<Score {...p} />);
+    const first = container.querySelector<HTMLElement>('[data-bar="0"]')!;
+    first.focus();
+    rerender(<Score {...p} currentBar={2} />);
+    expect(document.activeElement).toBe(first);
+    expect(first).toHaveAttribute('data-bar', '2');
+  });
+});
+
 describe('lyrics under the bars', () => {
   it("shows each bar's words as text, never markup, and marks the playing bar", () => {
     const markup = '<img src=x onerror="window.pwned=1">';
