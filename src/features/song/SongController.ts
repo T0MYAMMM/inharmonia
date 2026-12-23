@@ -67,6 +67,8 @@ export interface SongSnapshot {
   announcement: string;
   /** The same words for the eyes, on the dock's feedback line; empty in Listen. */
   feedback: string;
+  /** The words only name the hit and what is next, so a hint about the next chord may take their place. */
+  feedbackIsNext: boolean;
 }
 
 /** The names the words of practice use: a note as the score shows it, a chord as its symbol. */
@@ -144,6 +146,7 @@ export class SongController {
       countIn: null,
       announcement: '',
       feedback: '',
+      feedbackIsNext: false,
       chordScores: {},
       playSummary: null,
       countInOn: true,
@@ -560,8 +563,11 @@ export class SongController {
   // ---- the words of practice -----------------------------------------------------
 
   /** The same words for the dock's line and, unless given apart, the live region. */
-  private words(text: string, spoken = text): Pick<SongSnapshot, 'feedback' | 'announcement'> {
-    return { feedback: text, announcement: spoken };
+  private words(
+    text: string,
+    spoken = text,
+  ): Pick<SongSnapshot, 'feedback' | 'feedbackIsNext' | 'announcement'> {
+    return { feedback: text, feedbackIsNext: false, announcement: spoken };
   }
 
   private noteName(note: CompiledNote): { text: string; spoken: string } {
@@ -622,10 +628,13 @@ export class SongController {
     this.lastHit = name.text;
     const next = this.session.target;
     const nextName = next ? this.targetName(next) : null;
-    return this.words(
-      `${name.text}${again}.${nextName ? ` Next: ${nextName.text}.` : ''}`,
-      `${name.spoken}${again}.${nextName ? ` Next: ${nextName.spoken}.` : ''}`,
-    );
+    return {
+      ...this.words(
+        `${name.text}${again}.${nextName ? ` Next: ${nextName.text}.` : ''}`,
+        `${name.spoken}${again}.${nextName ? ` Next: ${nextName.spoken}.` : ''}`,
+      ),
+      feedbackIsNext: true,
+    };
   }
 
   private onPress(midi: number): void {

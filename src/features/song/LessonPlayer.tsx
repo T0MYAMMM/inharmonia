@@ -218,6 +218,15 @@ export function LessonPlayer({
       lights.clear('moveTo');
     };
   }, [hintKey]);
+  // The hint is read while playing, so it is on the dock's line, where the words of practice are.
+  // It names the next chord too, so it stands in for "Am. Next: F.", not for a correction. On a
+  // phone the dock has no room for both, and the set-up has it, until Focus hides that.
+  const hintText = hint
+    ? `${formatChord(hint.from.symbol, lesson.key, notation)} → ${formatChord(hint.to.symbol, lesson.key, notation)}: ${prettyAccidentals(hint.change.text)}.`
+    : '';
+  const hintInDock = voicingHints && (!compact || focused);
+  const words = snap.mode === 'listen' ? undefined : snap.feedback || undefined;
+  const wordsFirst = !!words && !snap.feedbackIsNext;
   const [low, high] = dockRange(compiled);
   const dockAction =
     compact && playOffscreen
@@ -367,13 +376,9 @@ export function LessonPlayer({
             Play each chord on the change. The keyboard shows what is coming.
           </p>
         ) : null}
-        {hint ? (
+        {hintText && !hintInDock ? (
           <p className={styles.note} data-testid="voicing-hint">
-            <span className={styles.chord}>
-              {formatChord(hint.from.symbol, lesson.key, notation)} →{' '}
-              {formatChord(hint.to.symbol, lesson.key, notation)}
-            </span>
-            : {prettyAccidentals(hint.change.text)}.
+            {hintText}
           </p>
         ) : null}
         {settings}
@@ -523,7 +528,8 @@ export function LessonPlayer({
         low={low}
         high={high}
         showTarget={practice && !progression}
-        feedback={snap.mode === 'listen' ? undefined : snap.feedback || undefined}
+        feedback={hintInDock && hintText && !wordsFirst ? undefined : words}
+        hint={hintInDock ? (wordsFirst ? '' : hintText) : undefined}
         action={dockAction}
         roll={
           fallingOptions ? (

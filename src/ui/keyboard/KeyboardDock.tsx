@@ -31,6 +31,8 @@ export interface KeyboardDockProps {
   extra?: ReactNode;
   /** The words of practice: what to play, or what just happened, where the keys are. */
   feedback?: string;
+  /** How to move into the next chord. Empty keeps its line on a narrow screen, so the dock holds still. */
+  hint?: string;
   /**
    * The player's primary action, moved here while its own button is out of
    * reach (a phone, scrolled to the bar being played). Never shown in Full Screen,
@@ -54,6 +56,7 @@ export function KeyboardDock({
   high = DOCK_RANGE[1],
   extra,
   feedback,
+  hint,
   action,
   notice = true,
   showTarget = false,
@@ -213,6 +216,11 @@ export function KeyboardDock({
               {feedback}
             </span>
           ) : null}
+          {hint !== undefined ? (
+            <span className={styles.hint} data-testid="voicing-hint">
+              {hint}
+            </span>
+          ) : null}
           {notice ? <AudioNotice /> : null}
           <span className={styles.legendEnd}>
             {roll ? (
@@ -245,7 +253,7 @@ export function KeyboardDock({
                 {action.label}
               </Button>
             ) : null}
-            <InputStatus octaveShift={shift} canHideKeys={canHide} />
+            <InputStatus octaveShift={shift} canHideKeys={canHide} keysHidden={!keysShown} />
             <span className={styles.keysHint} data-testid="keys-range">
               Keys {first.label} to {last.label} play {keyName(first.midi)} to {keyName(last.midi)},{' '}
               {OCTAVE_KEYS.down.label} and {OCTAVE_KEYS.up.label} shift octave

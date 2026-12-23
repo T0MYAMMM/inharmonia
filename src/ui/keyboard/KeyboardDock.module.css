@@ -26,7 +26,8 @@
 }
 
 /* The words of practice take the range hint's place on the one row; How to play has it. */
-.dock[data-keys='hidden'] .feedback ~ .legendEnd .keysHint {
+.dock[data-keys='hidden'] .feedback ~ .legendEnd .keysHint,
+.hint ~ .legendEnd .keysHint {
   display: none;
 }
 
@@ -57,6 +58,18 @@
 .feedback {
   color: var(--ink);
   font-weight: 600;
+}
+
+.hint {
+  color: var(--ink);
+}
+
+@media (max-width: 960px) {
+  .hint {
+    order: 1;
+    flex: 1 1 100%;
+    min-height: 1.5em;
+  }
 }
 
 @media (max-width: 600px) {
@@ -185,17 +198,12 @@
   color: var(--ink);
 }
 
-/* Filled when a MIDI keyboard is the input. */
+/* A MIDI keyboard is the input. Only then: a hollow dot reads as a switch that is off. */
 .inputDot {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  border: 1.5px solid var(--muted);
-}
-
-.inputDot[data-on] {
   background: var(--ink);
-  border-color: var(--ink);
 }
 
 .midiButton {

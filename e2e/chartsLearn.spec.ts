@@ -92,6 +92,7 @@ test.describe('making a chart playable', () => {
 
   test('says how the hand moves into each chord, and marks it on the keyboard', async ({
     page,
+    isMobile,
   }) => {
     await typedChart(page, 'Loop in C', 'C major', '| C | G/B | Am | F |');
     await page.getByRole('radio', { name: 'Practice' }).click();
@@ -104,6 +105,21 @@ test.describe('making a chart playable', () => {
     const keyboard = page.getByTestId('keyboard');
     await expect(keyboard.locator('[data-layers~="stay"]')).toHaveCount(1);
     await expect(keyboard.locator('[data-layers~="moveTo"]')).toHaveCount(2);
+
+    // It is on the keyboard's own line, in reach of the eyes in Focus too, without a second row.
+    const dock = page.locator('[data-dock]');
+    await page.getByTestId('focus-mode').click();
+    await expect(dock.getByTestId('voicing-hint')).toContainText('C → G/B');
+    if (!isMobile) {
+      await page.getByTestId('toggle-keys').click();
+      await expect(page.getByTestId('dock-notice')).toHaveText('', { timeout: 15_000 });
+      const height = await dock.evaluate((el) => el.getBoundingClientRect().height);
+      expect(height).toBeLessThanOrEqual(56);
+    }
+    // A wrong key is said first; the hint comes back with the next right one.
+    await page.keyboard.press('w');
+    await expect(page.getByTestId('dock-feedback')).toContainText('Not quite');
+    await expect(page.getByTestId('voicing-hint')).toHaveText('');
   });
 });
 
