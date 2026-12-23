@@ -14,6 +14,8 @@ export interface TransportRowProps {
   notation: NotationSystem;
   /** The buttons that start and stop, so the page can tell when they are out of reach. */
   buttonsRef?: Ref<HTMLSpanElement>;
+  /** The copy inside Full screen: the page's own row is still there, under it. */
+  fullScreen?: boolean;
   /** At the row's end: the ways to the rest of the controls. */
   children?: ReactNode;
 }
@@ -31,9 +33,11 @@ export function TransportRow({
   keyContext,
   notation,
   buttonsRef,
+  fullScreen = false,
   children,
 }: TransportRowProps) {
   const tempoId = useId();
+  const testId = (name: string) => (fullScreen ? `fullscreen-${name}` : name);
   const practice = snap.mode === 'practice';
   const playing = snap.transport === 'playing';
   return (
@@ -48,15 +52,17 @@ export function TransportRow({
           </>
         ) : (
           <>
-            <Button variant="primary" onClick={() => ctrl.playPause()} data-testid="play">
+            <Button variant="primary" onClick={() => ctrl.playPause()} data-testid={testId('play')}>
               {playing ? (snap.mode === 'playalong' ? 'Stop' : 'Pause') : 'Play'}
             </Button>
-            <Button onClick={() => ctrl.restart()}>Restart</Button>
+            <Button onClick={() => ctrl.restart()} data-testid={testId('restart')}>
+              Restart
+            </Button>
           </>
         )}
       </span>
       {practice ? (
-        <span className={styles.counts} data-testid="counts">
+        <span className={styles.counts} data-testid={testId('counts')}>
           {snap.hits} hit{snap.hits === 1 ? '' : 's'}, {snap.misses} miss
           {snap.misses === 1 ? '' : 'es'}
         </span>
@@ -65,6 +71,7 @@ export function TransportRow({
           <label htmlFor={tempoId}>Tempo</label>
           <RangeInput
             id={tempoId}
+            data-testid={testId('tempo')}
             min={tempo.min}
             max={tempo.max}
             value={snap.tempo}
@@ -74,7 +81,7 @@ export function TransportRow({
           <output htmlFor={tempoId}>{snap.tempo} bpm</output>
         </span>
       )}
-      <span className={styles.position} data-testid="status-line">
+      <span className={styles.position} data-testid={testId('status-line')}>
         {snap.countIn !== null ? (
           <>Count-in, {snap.countIn}</>
         ) : (

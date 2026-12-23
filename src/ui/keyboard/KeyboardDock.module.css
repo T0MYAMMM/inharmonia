@@ -346,8 +346,8 @@
   flex: 0 0 auto;
 }
 
-/* Three-column workspace: independent vertical side controls, one piano in
-   the center. The piano roll and keyboard remain in the SAME scroll surface. */
+/* The piano has the whole width until the side controls are opened; then it is
+   the middle of three columns. The roll and keyboard stay in the SAME scroll surface. */
 .dock[data-immersive] .immersiveWorkspace,
 .dock:fullscreen .immersiveWorkspace {
   display: grid;
@@ -355,11 +355,17 @@
   min-width: 0;
   min-height: 0;
   gap: clamp(8px, 1vw, 16px);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-areas: 'piano';
+}
+
+.dock[data-immersive] .immersiveWorkspace[data-sides],
+.dock:fullscreen .immersiveWorkspace[data-sides] {
   grid-template-columns:
     clamp(190px, 19vw, 270px)
     minmax(0, 1fr)
     clamp(210px, 22vw, 300px);
-  grid-template-rows: minmax(0, 1fr);
   grid-template-areas: 'left piano right';
 }
 
@@ -401,8 +407,8 @@
    boxes above the roll, so the piano keeps the whole width; wider screens
    keep the left and right rails. */
 @media (max-width: 960px) {
-  .dock[data-immersive] .immersiveWorkspace,
-  .dock:fullscreen .immersiveWorkspace {
+  .dock[data-immersive] .immersiveWorkspace[data-sides],
+  .dock:fullscreen .immersiveWorkspace[data-sides] {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-rows: minmax(0, auto) minmax(0, 1fr);
     grid-template-areas: 'left right' 'piano piano';

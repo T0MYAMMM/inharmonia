@@ -159,7 +159,15 @@ test.describe('song player', () => {
     await page.getByTestId('falling-fullscreen').click();
     await expect(dock).toHaveAttribute('data-immersive', 'true');
     await expect(page.getByTestId('falling-fullscreen')).toHaveText('Exit full screen');
-    await expect(page.getByTestId('falling-fullscreen-controls')).toBeVisible();
+    // It opens on the notes, the piano across the whole screen; Set-up brings the side panels.
+    await expect(page.getByTestId('falling-panel-left')).toHaveCount(0);
+    const pianoWidth = () =>
+      dock.locator('[data-keyboard-scroller]').evaluate((e) => e.getBoundingClientRect().width);
+    expect(await pianoWidth()).toBeGreaterThan((await page.evaluate(() => innerWidth)) - 40);
+    const setUp = page.getByTestId('fullscreen-set-up');
+    await expect(setUp).toHaveAttribute('aria-expanded', 'false');
+    await setUp.click();
+    await expect(setUp).toHaveAttribute('aria-expanded', 'true');
     const leftPanel = page.getByTestId('falling-panel-left');
     const rightPanel = page.getByTestId('falling-panel-right');
     await expect(leftPanel).toBeVisible();
@@ -246,10 +254,9 @@ test.describe('song player', () => {
     });
     await page.getByTestId('falling-fullscreen').click();
     const dock = page.locator('[data-dock]');
-    const controls = page.getByTestId('falling-fullscreen-controls');
+    const controls = dock;
     await expect(dock).toHaveAttribute('data-immersive', 'true');
-    await expect(controls).toBeVisible();
-
+    await page.getByTestId('fullscreen-set-up').click();
     await expect(
       page.getByTestId('falling-panel-left').getByRole('heading', { name: 'Playback' }),
     ).toBeVisible();

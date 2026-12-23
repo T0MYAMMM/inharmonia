@@ -120,7 +120,7 @@
     position: sticky;
   }
 
-  :global(:root[data-focus-mode]) .tempo {
+  :global(:root[data-focus-mode]) .panel .tempo {
     display: none;
   }
 
@@ -128,7 +128,8 @@
     display: none;
   }
 
-  /* The way out of Focus sits beside the buttons, and where you are under them. */
+  /* Every button on the first line; the tempo and where you are go under them. */
+  .tempo,
   .position {
     order: 1;
   }
@@ -283,21 +284,6 @@
   color: var(--ink);
 }
 
-.fullScreenBar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
-}
-
-.fullScreenPosition {
-  font-weight: 700;
-  font-size: 0.85rem;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  margin-right: 3px;
-}
-
 .fullScreenGroup {
   display: flex;
   flex-wrap: wrap;
@@ -335,14 +321,6 @@
 }
 
 @media (max-width: 600px) {
-  .fullScreenBar {
-    gap: 6px;
-  }
-
-  .fullScreenPosition {
-    width: 100%;
-  }
-
   .fullScreenPanel {
     gap: 8px;
   }

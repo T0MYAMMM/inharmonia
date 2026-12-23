@@ -18,7 +18,6 @@ import { useSettings } from '@/state/settings';
 import { Button } from '@/ui/Button';
 import { Field } from '@/ui/Field';
 import { ProgressTrack } from '@/ui/ProgressTrack';
-import { RangeInput } from '@/ui/RangeInput';
 import { Segmented } from '@/ui/Segmented';
 import { Select } from '@/ui/Select';
 import { Toggle } from '@/ui/Toggle';
@@ -145,6 +144,8 @@ export function LessonPlayer({
   const playOffscreen = useOffscreen(transportRef, '0px 0px -35% 0px');
   const { setUpRef, goToSetUp, inSetUp } = useSetUp();
   const { focused, setFocused, said } = useFocusMode();
+  // Full screen opens on the notes alone; its Set-up button brings the two side panels.
+  const [sidesOpen, setSidesOpen] = useState(false);
 
   useEffect(() => {
     ctrl.attach();
@@ -401,46 +402,35 @@ export function LessonPlayer({
       />
       <KeyboardDock
         fullScreenControls={{
+          row: (
+            <TransportRow
+              ctrl={ctrl}
+              snap={snap}
+              barCount={compiled.bars.length}
+              tempo={lesson.tempo}
+              keyContext={lesson.key}
+              notation={notation}
+              fullScreen
+            >
+              <Button
+                aria-expanded={sidesOpen}
+                onClick={() => setSidesOpen(!sidesOpen)}
+                data-testid="fullscreen-set-up"
+              >
+                Set-up
+              </Button>
+            </TransportRow>
+          ),
+          sidesOpen,
           left: (
             <section className={styles.fullScreenPanel} aria-label="Playback and timing">
               <h2 className={styles.fullScreenHeading}>Playback</h2>
-              <span className={styles.fullScreenPosition} data-testid="fullscreen-position">
-                Bar {snap.bar + 1} / {compiled.bars.length}
-                {snap.chordSymbol
-                  ? ' · ' + formatChord(snap.chordSymbol, lesson.key, notation)
-                  : ''}
-              </span>
               <Segmented
                 label="Full screen mode"
                 value={snap.mode}
                 options={progression ? PROGRESSION_MODES : SONG_MODES}
                 onChange={(m) => ctrl.setMode(m)}
               />
-              <div className={styles.fullScreenGroup}>
-                <Button
-                  variant="primary"
-                  onClick={() => ctrl.playPause()}
-                  disabled={practice}
-                  data-testid="fullscreen-play"
-                >
-                  {playing ? (playAlong ? 'Stop' : 'Pause') : 'Play'}
-                </Button>
-                <Button
-                  onClick={() => ctrl.restart()}
-                  disabled={practice}
-                  data-testid="fullscreen-restart"
-                >
-                  Restart
-                </Button>
-                {practice ? (
-                  <>
-                    <Button variant="primary" onClick={() => ctrl.hearIt()}>
-                      Hear it
-                    </Button>
-                    <Button onClick={() => ctrl.startOver()}>Start over</Button>
-                  </>
-                ) : null}
-              </div>
               <div className={styles.fullScreenGroup}>
                 {!practice ? (
                   <Toggle pressed={snap.loop} onChange={(v) => ctrl.setLoop(v)}>
@@ -451,19 +441,6 @@ export function LessonPlayer({
                   Metronome
                 </Toggle>
               </div>
-              {!practice ? (
-                <Field label={<>Tempo: {snap.tempo} bpm</>}>
-                  <RangeInput
-                    size="small"
-                    aria-label="Full screen tempo"
-                    data-testid="fullscreen-tempo"
-                    min={lesson.tempo.min}
-                    max={lesson.tempo.max}
-                    value={snap.tempo}
-                    onChange={(v) => ctrl.setTempo(v)}
-                  />
-                </Field>
-              ) : null}
               <Field label="Count-in">
                 <Select
                   size="small"

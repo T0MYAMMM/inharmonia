@@ -44,8 +44,8 @@ export interface KeyboardDockProps {
   keepKeys?: boolean;
   /** Falling-note layer above the same sticky interactive keyboard. */
   roll?: ReactNode;
-  /** Controls flanking the SAME scroll-aligned playable piano in Full Screen. */
-  fullScreenControls?: { left: ReactNode; right: ReactNode };
+  /** Full Screen: one row above the SAME scroll-aligned playable piano, and two sides you can open. */
+  fullScreenControls?: { row: ReactNode; left: ReactNode; right: ReactNode; sidesOpen: boolean };
 }
 
 export function KeyboardDock({
@@ -80,6 +80,7 @@ export function KeyboardDock({
   const dockRef = useRef<HTMLElement>(null);
   const [screenMode, setScreenMode] = useState<'normal' | 'native' | 'fallback'>('normal');
   const fullScreen = screenMode !== 'normal';
+  const sides = fullScreen && fullScreenControls?.sidesOpen ? fullScreenControls : null;
 
   const toggleKeys = useCallback(() => {
     const next = !useSettings.getState().showKeys;
@@ -254,17 +255,17 @@ export function KeyboardDock({
             {keysSaid}
           </span>
         </div>
-        <div
-          className={styles.immersiveWorkspace}
-          data-testid={fullScreen ? 'falling-fullscreen-controls' : undefined}
-        >
-          {fullScreen && fullScreenControls ? (
+        {fullScreen && fullScreenControls ? (
+          <div data-testid="fullscreen-row">{fullScreenControls.row}</div>
+        ) : null}
+        <div className={styles.immersiveWorkspace} data-sides={sides ? 'open' : undefined}>
+          {sides ? (
             <aside
               className={styles.immersiveControls}
               aria-label="Playback settings"
               data-testid="falling-panel-left"
             >
-              {fullScreenControls.left}
+              {sides.left}
             </aside>
           ) : null}
           {keysShown ? (
@@ -280,13 +281,13 @@ export function KeyboardDock({
               onGesture={() => void audio.unlock()}
             />
           ) : null}
-          {fullScreen && fullScreenControls ? (
+          {sides ? (
             <aside
               className={styles.immersiveControls}
               aria-label="Arrangement and hands"
               data-testid="falling-panel-right"
             >
-              {fullScreenControls.right}
+              {sides.right}
             </aside>
           ) : null}
         </div>
