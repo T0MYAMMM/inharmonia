@@ -140,7 +140,7 @@
   display: block;
   user-select: none;
   border-right: 1px solid var(--line);
-  box-shadow: 2px 0 6px rgb(0 0 0 / 8%);
+  box-shadow: var(--shadow-roll-keys);
 }
 .rollSvg {
   display: block;
@@ -152,7 +152,7 @@
   transition: filter 80ms var(--ease-out);
 }
 .note:hover {
-  filter: brightness(1.12) drop-shadow(0 1px 2px rgb(0 0 0 / 25%));
+  filter: brightness(1.12) drop-shadow(var(--shadow-roll-note));
 }
 .iconButton {
   display: inline-grid;
@@ -252,7 +252,7 @@
   border-radius: 50%;
   background: var(--ink);
   border: 2px solid var(--surface);
-  box-shadow: 0 1px 3px rgb(0 0 0 / 30%);
+  box-shadow: var(--shadow-thumb);
   pointer-events: none;
 }
 .inspector {

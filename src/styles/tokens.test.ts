@@ -1,5 +1,5 @@
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const CSS = readFileSync(resolve(__dirname, 'tokens.css'), 'utf8');
@@ -140,4 +140,40 @@ describe('room colours', () => {
       });
     });
   }
+});
+
+describe('key labels', () => {
+  for (const [theme, props] of Object.entries(THEMES))
+    it(`${theme}: the label of a wrong press is at least 4.5:1 on its red`, () => {
+      const [label, red] = ['--on-wrong', '--wrong'].map((name) => {
+        const value = props.get(name);
+        if (!value) throw new Error(`${name} is not set in ${theme}`);
+        return hex(value).map(toLinear) as Linear;
+      });
+      expect(contrast(label!, red!)).toBeGreaterThanOrEqual(4.5);
+    });
+
+  it('match between the dark theme and the dark system preference', () => {
+    const media = block(":root:not([data-theme='light'])");
+    expect(media.get('--on-wrong')).toBe(THEMES.dark.get('--on-wrong'));
+  });
+});
+
+describe('the other stylesheets', () => {
+  const src = resolve(__dirname, '..');
+  const files = readdirSync(src, { recursive: true, encoding: 'utf8' }).filter(
+    (file) => file.endsWith('.css') && !file.endsWith('tokens.css'),
+  );
+
+  it('take every colour and the mono font from tokens.css', () => {
+    expect(files.length).toBeGreaterThan(0);
+    const raw = files.flatMap((file) =>
+      readFileSync(join(src, file), 'utf8')
+        .replace(/\/\*[\s\S]*?\*\//g, '')
+        .split(';')
+        .filter((line) => /#[\da-f]{3,8}\b|\b(?:rgb|hsl)a?\(|\boklch\(|\bmonospace\b/i.test(line))
+        .map((line) => `${file}: ${line.trim()}`),
+    );
+    expect(raw).toEqual([]);
+  });
 });

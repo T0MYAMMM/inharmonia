@@ -21,6 +21,7 @@
 
   --on-amber: #1c2838;
   --on-dusk: #ffffff;
+  --on-wrong: #ffffff;
   /*
    * The primary action (Play, Save, Start, Hear it). Ink, not amber: amber
    * marks the right hand and the target note, and a primary button beside
@@ -78,16 +79,27 @@
   --key-black: #1c2838;
   --key-black-top: #2c3a4f;
   --key-pressed: #dfe5ea;
+  /* The backdrop of the falling notes, the same in both themes. */
+  --roll-top: #101a2c;
+  --roll-bottom: #1c3047;
 
   --font-sans:
     'Bricolage Grotesque Variable', 'Bricolage Grotesque', system-ui, -apple-system, 'Segoe UI',
     Roboto, 'Helvetica Neue', Arial, sans-serif;
+  /* Chord charts and pasted text, where columns have to line up. */
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --radius-pill: 999px;
   --radius-card: 18px;
   --radius-sm: 10px;
   --shadow-card: 0 1px 0 rgb(28 40 56 / 4%), 0 8px 24px -16px rgb(28 40 56 / 25%);
   --shadow-dock: 0 -10px 30px -18px rgb(28 40 56 / 35%);
+  /* Small parts, the same in both themes. */
+  --shadow-option: 0 1px 2px rgb(0 0 0 / 12%); /* the chosen option of a Segmented */
+  --shadow-key: 0 2px 0 rgb(0 0 0 / 25%); /* a black key */
+  --shadow-roll-keys: 2px 0 6px rgb(0 0 0 / 8%); /* the keys the piano roll scrolls under */
+  --shadow-roll-note: 0 1px 2px rgb(0 0 0 / 25%); /* a piano roll note under the pointer */
+  --shadow-thumb: 0 1px 3px rgb(0 0 0 / 30%); /* the playhead's handle */
 
   --space-1: 4px;
   --space-2: 8px;
@@ -164,6 +176,7 @@
     --wrong: #e0645c;
     --on-amber: #121924;
     --on-dusk: #121924;
+    --on-wrong: #121924;
     --primary: var(--ink);
     --on-primary: var(--bg);
     --key-white: #d9e0e8;
@@ -211,6 +224,7 @@
   --wrong: #e0645c;
   --on-amber: #121924;
   --on-dusk: #121924;
+  --on-wrong: #121924;
   --primary: var(--ink);
   --on-primary: var(--bg);
   --key-white: #d9e0e8;
