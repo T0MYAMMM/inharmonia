@@ -19,7 +19,7 @@
   position: relative;
   overflow: hidden;
   pointer-events: none;
-  background: linear-gradient(#101a2c, #1c3047);
+  background: linear-gradient(var(--roll-top), var(--roll-bottom));
 }
 
 /* In Focus only the player's row and the choice of view are above it. */
@@ -123,7 +123,7 @@
   background: linear-gradient(var(--key-black-top), var(--key-black) 22%);
   border-radius: 0 0 5px 5px;
   color: color-mix(in srgb, var(--key-white) 70%, transparent);
-  box-shadow: 0 2px 0 rgb(0 0 0 / 25%);
+  box-shadow: var(--shadow-key);
 }
 
 .cLabel {
@@ -205,7 +205,7 @@
 .key[data-layers~='wrong'] {
   background: var(--wrong) !important;
   border-color: var(--wrong) !important;
-  color: #fff !important;
+  color: var(--on-wrong) !important;
   animation: none;
 }
 
